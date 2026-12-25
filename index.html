@@ -802,6 +802,94 @@ input[type="text"], input[type="search"], select, textarea {
   }
 }
 
+/* === v3.1: Post-Delivery Apparition Waves + Ecosystem & Contribute Ticker === */
+.ecosystem-ticker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(2, 6, 23, 0.58);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.eco-tag {
+  background: #0284c7;
+  color: #f8fafc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.eco-tag.invite {
+  background: #d97706;
+  color: #111827;
+}
+.eco-text {
+  flex: 1 1 260px;
+  color: #f1f5f9;
+  font-weight: 500;
+}
+.eco-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.eco-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.eco-btn:hover {
+  border-color: #38bdf8;
+  color: #fff;
+}
+.eco-cta {
+  background: #f59e0b;
+  color: #111827;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.eco-cta:hover {
+  background: #fbbf24;
+}
+.wave-status-card {
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 70%);
+  border: 1px solid #10b981;
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  font-size: 0.77rem;
+  color: #d1fae5;
+  line-height: 1.45;
+}
+.wave-status-card strong {
+  color: #fef08a;
+}
+.wave-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
 </style>
 </head>
 <body>
@@ -809,7 +897,9 @@ input[type="text"], input[type="search"], select, textarea {
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v2.8.1",
+  "version": "2026.12.25-v3.1",
+  "delivery_completed": true,
+  "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
   "cycle_total": 365,
   "story": "Santa delivers an open toy factory.",
@@ -817,6 +907,64 @@ input[type="text"], input[type="search"], select, textarea {
   "ac_invitation": "Use the Christmas holidays to build toys for your kids, with them, in front of you.",
   "ac_craft_ethos": "understand and then build",
   "adults_desk_form_id": "",
+  "ecosystem_messages": [
+    {
+      "tag": "Global Centre",
+      "kind": "ecosystem",
+      "text": "to march together, not as a Global South or a Global North, but towards a Global Centre, where capability is distributed and humanity remains sovereign.",
+      "cta": "View Route & 76 ILM",
+      "tab": "route"
+    },
+    {
+      "tag": "Invitation",
+      "kind": "invite",
+      "text": "Use the Christmas holidays to build toys for your kids, with them, in front of you. Safe DIY 1.5 V cells only for physical kids' toys.",
+      "cta": "Open Toy Builder",
+      "tab": "builder"
+    },
+    {
+      "tag": "Delivery Complete",
+      "kind": "ecosystem",
+      "text": "Santa has completed the 26-hour delivery across 35 meridians and 197 cities. All 197 Open Toy Factories remain open globally while Quantum Tumtum apparitions continue in waves.",
+      "cta": "Open Kid Comics",
+      "tab": "comics"
+    },
+    {
+      "tag": "Contribute",
+      "kind": "invite",
+      "text": "Adults can contribute open toys, comics, or language notes under CC BY-SA 4.0 or GPL-3.0-only at the Adults' Desk (zero personal data required).",
+      "cta": "Adults' Desk",
+      "tab": "submit"
+    },
+    {
+      "tag": "ILM 76",
+      "kind": "invite",
+      "text": "Search your mother tongue in the Project ILM 76 matrix, verify script direction (LTR or RTL), and share dialect or language notes with the ecosystem.",
+      "cta": "Verify 76 ILM",
+      "tab": "route"
+    },
+    {
+      "tag": "Craft Ethos",
+      "kind": "ecosystem",
+      "text": "Understand and then build: practice critical thinking and epistemic hygiene together with your family using browser toys and 1.5 V DIY crafts.",
+      "cta": "Build a Toy",
+      "tab": "builder"
+    },
+    {
+      "tag": "Next Cycle",
+      "kind": "ecosystem",
+      "text": "Cycle 2 (26 Dec): Romenagri name-your-toy round trip. Convert a toy name to script and back to confirm the round trip matches.",
+      "cta": "See 8-Cycle Plan",
+      "tab": "route"
+    },
+    {
+      "tag": "New Year",
+      "kind": "invite",
+      "text": "Cycle 8 (1 Jan 2027): LLM-JS, build your own LLM locally in your browser with zero data leaving your device. Bring your family's best toys!",
+      "cta": "Join via Adults' Desk",
+      "tab": "submit"
+    }
+  ],
   "copyright": "Story, text, poster artwork and marks (c) 2026 Abhishek Choudhary, AyeAI. All rights reserved. Portal code GPL-3.0-only. Community contributions CC BY-SA 4.0 as stated on each item.",
   "third_party_attributions": [
     "Leaflet (BSD-2-Clause)",
@@ -985,7 +1133,17 @@ input[type="text"], input[type="search"], select, textarea {
     <div id="replayBadge" style="display:none;background:#0284c7;color:#fff;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;">Replayed for your time zone</div>
   </div>
   <div style="font-weight:400;font-size:12.5px;color:#e2e8f0;margin-top:4px;">&ldquo;to march together, not as a Global South or a Global North, but towards a Global Centre, where capability is distributed and humanity remains sovereign.&rdquo; <span style="color:#fde68a;">(Santa delivers an open toy factory.)</span></div>
-  <div id="tumtum-banner-line" style="font-size:11.5px;color:#bae6fd;margin-top:3px;font-weight:500;">Santa tries the <strong>Quantum Tumtum</strong> for a sleigh this year (Quantum craft), arriving in Linguistic and Cultural Equity waves: all paths at once, and the path you observe leads the Praktan Express on its never-ending journey to <strong>ILM Central</strong> (present wherever observed).</div>
+  <div id="tumtum-banner-line" style="font-size:11.5px;color:#bae6fd;margin-top:3px;font-weight:500;">Santa has completed his delivery! All 197 Open Toy Factories remain open globally while his <strong>Quantum Tumtum</strong> apparitions keep sweeping across the meridians in Linguistic and Cultural Equity waves.</div>
+  <div id="ecosystem-ticker" class="ecosystem-ticker" role="region" aria-label="Ecosystem messages and invitations to contribute">
+    <span class="eco-tag" id="ecoTag">Global Centre</span>
+    <span class="eco-text" id="ecoText">Loading ecosystem message...</span>
+    <button type="button" class="eco-cta" id="ecoCtaBtn">Open Adults' Desk</button>
+    <div class="eco-controls">
+      <button type="button" class="eco-btn" id="ecoPrevBtn" title="Previous message" aria-label="Previous ecosystem message">&#8249;</button>
+      <button type="button" class="eco-btn" id="ecoPauseBtn" title="Pause or resume rotation" aria-label="Pause or resume ecosystem message rotation">Pause</button>
+      <button type="button" class="eco-btn" id="ecoNextBtn" title="Next message" aria-label="Next ecosystem message">&#8250;</button>
+    </div>
+  </div>
 </div>
 
 <header class="topbar no-print">
@@ -1080,6 +1238,15 @@ input[type="text"], input[type="search"], select, textarea {
 
       <!-- TAB 1: ROUTE + 76 ILM LANGUAGES -->
       <section id="pane-route" class="tab-pane active">
+        <div id="waveStatusCard" class="wave-status-card">
+          <div><strong>Delivery completed!</strong> Santa's Quantum Tumtum apparitions keep running in continuous waves across all 35 meridians, and all 197 Open Toy Factories remain open globally.</div>
+          <div style="margin-top:4px;color:#a7f3d0;">Adults: explore the open toys, verify your language in Project ILM 76, or contribute under CC BY-SA 4.0 / GPL-3.0-only with zero personal data.</div>
+          <div class="wave-cta-row">
+            <button type="button" class="btn btn-sm btn-gold" data-jump-tab="submit">Contribute (Adults' Desk)</button>
+            <button type="button" class="btn btn-sm btn-slate" data-jump-tab="builder">Open Toy Builder</button>
+            <button type="button" class="btn btn-sm btn-slate" data-jump-tab="comics">Kid Comics</button>
+          </div>
+        </div>
         <div class="card" style="border-color:#f59e0b;">
           <h3>Praktan Express: Understand and Then Build</h3>
           <p style="font-size:0.8rem;color:#fde68a;font-weight:700;margin:0 0 6px 0;">&ldquo;Use the Christmas holidays to build toys for your kids, with them, in front of you.&rdquo;</p>
@@ -1722,16 +1889,27 @@ So? 100s:Billions?</pre>
 
   var currentStopIdx = 0;
   var flightTimer = null;
+  var waveNumber = 1;
+  var isPostDeliveryMode = false;
+
+  function isDeliveryDone() {
+    if (typeof ZCFG !== 'undefined' && ZCFG && ZCFG.delivery_completed === true) return true;
+    var lastStop = STOPS[STOPS.length - 1];
+    if (!lastStop) return false;
+    return getEffectiveNowMs() >= Date.parse(lastStop.iso);
+  }
 
   function renderQuantumMeridianAndFactories(activeIdx) {
     meridianWaveLayer.clearLayers();
     factoryLayer.clearLayers();
     var activeStop = STOPS[activeIdx];
     var activePlaces = activeStop.places || [{ name: activeStop.name, lat: activeStop.lat, lng: activeStop.lng, country: activeStop.region }];
+    var allDone = isPostDeliveryMode || isDeliveryDone();
 
-    // 1. Leave behind persistent Open Toy Factories at ALL places on every meridian Santa has already passed (0 .. activeIdx - 1)
+    // 1. Leave behind persistent Open Toy Factories at ALL places on passed meridians (or ALL 35 meridians once delivery is completed)
     var openFactoryCount = 0;
-    for (var mIdx = 0; mIdx < activeIdx; mIdx++) {
+    var maxFactoryIdx = allDone ? STOPS.length : activeIdx;
+    for (var mIdx = 0; mIdx < maxFactoryIdx; mIdx++) {
       var pastStop = STOPS[mIdx];
       var pastPlaces = pastStop.places || [{ name: pastStop.name, lat: pastStop.lat, lng: pastStop.lng, country: pastStop.region }];
       pastPlaces.forEach(function(pl) {
@@ -1802,7 +1980,9 @@ So? 100s:Billions?</pre>
         : ('\uD83D\uDEFA Single-point focus: ' + activeStop.name);
     }
     if (fCountEl) {
-      fCountEl.textContent = '\uD83C\uDFED ' + openFactoryCount + ' Open Toy Factories left behind';
+      fCountEl.textContent = allDone
+        ? ('\uD83C\uDFED ' + openFactoryCount + ' Open Toy Factories open globally (Wave #' + waveNumber + ')')
+        : ('\uD83C\uDFED ' + openFactoryCount + ' Open Toy Factories left behind');
     }
   }
 
@@ -1836,8 +2016,8 @@ So? 100s:Billions?</pre>
     if (fly) {
       map.flyTo([st.lat, st.lng], Math.max(map.getZoom(), 3), { duration: 0.85 });
     }
-    document.getElementById('hudStopTitle').textContent = 'Stop ' + st.idx + '/35: ' + st.name + ' (' + st.utc + ')';
-    document.getElementById('hudStopMeta').textContent = st.iso.replace('T', ' ').replace('Z', ' UTC') + ' | Meridian: ' + cityNames + ' | ' + st.note;
+    document.getElementById('hudStopTitle').textContent = (isPostDeliveryMode ? ('Apparition Wave #' + waveNumber + ' | ') : '') + 'Stop ' + st.idx + '/35: ' + st.name + ' (' + st.utc + ')';
+    document.getElementById('hudStopMeta').textContent = (isPostDeliveryMode ? ('Delivery completed | ' + cityNames + ' | ' + st.note) : (st.iso.replace('T', ' ').replace('Z', ' UTC') + ' | Meridian: ' + cityNames + ' | ' + st.note));
     if (typeof window.recordTumtumObservation === 'function') { window.recordTumtumObservation(currentStopIdx, false); }
     document.getElementById('routeSlider').value = String(currentStopIdx);
     document.getElementById('gmapsLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.lat + ',' + st.lng);
@@ -1947,6 +2127,28 @@ So? 100s:Billions?</pre>
     }
   }
 
+  function startApparitionWaves(intervalMs) {
+    var btn = document.getElementById('playFlightBtn');
+    var delay = intervalMs || (ZCFG && ZCFG.apparition_wave_interval_ms) || 3200;
+    if (flightTimer) { window.clearInterval(flightTimer); flightTimer = null; }
+    if (btn) btn.textContent = isPostDeliveryMode ? 'Pause Waves' : 'Pause Flight';
+    flightTimer = window.setInterval(function() {
+      var next = (currentStopIdx + 1) % STOPS.length;
+      if (isPostDeliveryMode && next === 0) {
+        waveNumber++;
+        var replayEl = document.getElementById('replayBadge');
+        if (replayEl) {
+          replayEl.style.display = 'inline-block';
+          replayEl.textContent = 'Delivery completed | Apparition Wave #' + waveNumber;
+        }
+      }
+      selectStop(next, !isPostDeliveryMode);
+      if (isPostDeliveryMode && STOPS[next] && map && map.panTo) {
+        map.panTo([STOPS[next].lat, STOPS[next].lng], { animate: true, duration: 0.7 });
+      }
+    }, delay);
+  }
+
   function syncToLiveClock() {
     var now = getEffectiveNowMs();
     var launchMs = Date.parse(STOPS[0].iso);
@@ -1954,6 +2156,19 @@ So? 100s:Billions?</pre>
     var istMidnightDec25 = Date.parse('2026-12-24T18:30:00Z');
     var replayEl = document.getElementById('replayBadge');
 
+    if (isDeliveryDone()) {
+      isPostDeliveryMode = true;
+      waveNumber = 1;
+      if (replayEl) {
+        replayEl.style.display = 'inline-block';
+        replayEl.textContent = 'Delivery completed | Apparition Wave #1';
+      }
+      selectStop(currentStopIdx || 0, false);
+      startApparitionWaves();
+      return;
+    }
+
+    isPostDeliveryMode = false;
     if (now < launchMs) {
       if (replayEl) replayEl.style.display = 'none';
       selectStop(0, true);
@@ -1971,7 +2186,10 @@ So? 100s:Billions?</pre>
     var isReplay = (now >= localMidnightDec25) || (now >= istMidnightDec25);
     selectStop(best, true);
     if (isReplay) {
-      if (replayEl) replayEl.style.display = 'inline-block';
+      if (replayEl) {
+        replayEl.style.display = 'inline-block';
+        replayEl.textContent = 'Replayed for your time zone';
+      }
       document.getElementById('hudStopMeta').textContent = 'Replayed for your time zone | Cycle 1 delivered at your local midnight | ' + STOPS[best].note;
     } else {
       if (replayEl) replayEl.style.display = 'none';
@@ -2009,9 +2227,9 @@ So? 100s:Billions?</pre>
   }
 
   document.getElementById('liveClockBtn').addEventListener('click', function() {
-    if (flightTimer) { window.clearInterval(flightTimer); flightTimer = null; document.getElementById('playFlightBtn').textContent = 'Fly Route'; }
+    if (flightTimer) { window.clearInterval(flightTimer); flightTimer = null; }
     syncToLiveClock();
-    showToast('Synced to live UTC clock');
+    showToast(isPostDeliveryMode ? 'Running continuous apparition waves' : 'Synced to live UTC clock');
   });
 
   document.getElementById('playFlightBtn').addEventListener('click', function() {
@@ -2019,14 +2237,10 @@ So? 100s:Billions?</pre>
     if (flightTimer) {
       window.clearInterval(flightTimer);
       flightTimer = null;
-      btn.textContent = 'Fly Route';
+      btn.textContent = isPostDeliveryMode ? 'Resume Waves' : 'Fly Route';
       return;
     }
-    btn.textContent = 'Pause Flight';
-    flightTimer = window.setInterval(function() {
-      var next = (currentStopIdx + 1) % STOPS.length;
-      selectStop(next, true);
-    }, 1800);
+    startApparitionWaves(isPostDeliveryMode ? undefined : 1800);
   });
 
   /* =========================================================
@@ -2860,6 +3074,87 @@ So? 100s:Billions?</pre>
     }
 
     window.recordTumtumObservation(currentStopIdx || 0, true);
+  })();
+
+  /* =========================================================
+     ECOSYSTEM MESSAGES & CONTRIBUTION INVITATION TICKER (v3.1)
+     ========================================================= */
+  (function initEcosystemTicker() {
+    var msgs = (ZCFG && Array.isArray(ZCFG.ecosystem_messages)) ? ZCFG.ecosystem_messages : [];
+    var tagEl = document.getElementById('ecoTag');
+    var textEl = document.getElementById('ecoText');
+    var ctaEl = document.getElementById('ecoCtaBtn');
+    var prevEl = document.getElementById('ecoPrevBtn');
+    var nextEl = document.getElementById('ecoNextBtn');
+    var pauseEl = document.getElementById('ecoPauseBtn');
+    var ecoIdx = 0;
+    var ecoPaused = false;
+    var ecoTimer = null;
+
+    function openWorkshopTab(tabName) {
+      if (!tabName) return;
+      var sp = document.getElementById('sidePanel');
+      var db = document.getElementById('desktopToggleBtn');
+      if (sp) {
+        sp.classList.remove('collapsed');
+        if (window.innerWidth < 900) sp.classList.add('mobile-open');
+      }
+      if (db) db.textContent = 'Hide Workshop Panel';
+      var tabBtn = document.querySelector('.panel-tabs button[data-tab="' + tabName + '"]');
+      if (tabBtn) tabBtn.click();
+      window.setTimeout(function() { if (map && map.invalidateSize) map.invalidateSize(); }, 280);
+    }
+
+    document.querySelectorAll('[data-jump-tab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        openWorkshopTab(btn.getAttribute('data-jump-tab'));
+      });
+    });
+
+    if (!msgs.length || !tagEl || !textEl || !ctaEl) return;
+
+    function renderEco() {
+      var m = msgs[ecoIdx % msgs.length];
+      tagEl.textContent = m.tag || 'Ecosystem';
+      tagEl.classList.toggle('invite', m.kind === 'invite');
+      textEl.textContent = m.text || '';
+      ctaEl.textContent = m.cta || 'Open Workshop';
+      ctaEl.onclick = function() { openWorkshopTab(m.tab || 'submit'); };
+    }
+
+    function scheduleEco() {
+      if (ecoTimer) window.clearInterval(ecoTimer);
+      ecoTimer = window.setInterval(function() {
+        if (!ecoPaused) {
+          ecoIdx = (ecoIdx + 1) % msgs.length;
+          renderEco();
+        }
+      }, 7500);
+    }
+
+    if (prevEl) {
+      prevEl.addEventListener('click', function() {
+        ecoIdx = (ecoIdx - 1 + msgs.length) % msgs.length;
+        renderEco();
+        scheduleEco();
+      });
+    }
+    if (nextEl) {
+      nextEl.addEventListener('click', function() {
+        ecoIdx = (ecoIdx + 1) % msgs.length;
+        renderEco();
+        scheduleEco();
+      });
+    }
+    if (pauseEl) {
+      pauseEl.addEventListener('click', function() {
+        ecoPaused = !ecoPaused;
+        pauseEl.textContent = ecoPaused ? 'Play' : 'Pause';
+      });
+    }
+
+    renderEco();
+    scheduleEco();
   })();
 
   /* =========================================================
