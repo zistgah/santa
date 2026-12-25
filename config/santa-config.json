@@ -1,0 +1,265 @@
+{
+  "portal": "Zistgah Santa Tracker",
+  "programme": "Praktan Express",
+  "version": "2026.12.25-v4.0",
+  "delivery_completed": true,
+  "apparition_wave_interval_ms": 3200,
+  "cycle_current": 1,
+  "cycle_total": 365,
+  "story": "Santa delivers an open toy factory.",
+  "ac_guiding_line": "to march together, not as a Global South or a Global North, but towards a Global Centre, where capability is distributed and humanity remains sovereign.",
+  "ac_invitation": "Use the Christmas holidays to build toys for your kids, with them, in front of you.",
+  "ac_craft_ethos": "understand and then build",
+  "adults_desk_form_id": "",
+  "ecosystem_messages": [
+    {
+      "tag": "Global Centre",
+      "kind": "ecosystem",
+      "text": "to march together, not as a Global South or a Global North, but towards a Global Centre, where capability is distributed and humanity remains sovereign.",
+      "cta": "View Route & 76 ILM",
+      "tab": "route"
+    },
+    {
+      "tag": "Invitation",
+      "kind": "invite",
+      "text": "Use the Christmas holidays to build toys for your kids, with them, in front of you. Safe DIY 1.5 V cells only for physical kids' toys.",
+      "cta": "Open Toy Builder",
+      "tab": "builder"
+    },
+    {
+      "tag": "Delivery Complete",
+      "kind": "ecosystem",
+      "text": "Santa has completed the 26-hour delivery across 35 meridians and 197 cities. All 197 Open Toy Factories remain open globally while Quantum Tumtum apparitions continue in waves.",
+      "cta": "Open Kid Comics",
+      "tab": "comics"
+    },
+    {
+      "tag": "Contribute",
+      "kind": "invite",
+      "text": "Adults can contribute open toys, comics, or language notes under CC BY-SA 4.0 or GPL-3.0-only at the Adults' Desk (zero personal data required).",
+      "cta": "Adults' Desk",
+      "tab": "submit"
+    },
+    {
+      "tag": "ILM 76",
+      "kind": "invite",
+      "text": "Search your mother tongue in the Project ILM 76 matrix, verify script direction (LTR or RTL), and share dialect or language notes with the ecosystem.",
+      "cta": "Verify 76 ILM",
+      "tab": "route"
+    },
+    {
+      "tag": "Craft Ethos",
+      "kind": "ecosystem",
+      "text": "Understand and then build: practice critical thinking and epistemic hygiene together with your family using browser toys and 1.5 V DIY crafts.",
+      "cta": "Build a Toy",
+      "tab": "builder"
+    },
+    {
+      "tag": "Next Cycle",
+      "kind": "ecosystem",
+      "text": "Cycle 2 (26 Dec): Romenagri name-your-toy round trip. Convert a toy name to script and back to confirm the round trip matches.",
+      "cta": "See 8-Cycle Plan",
+      "tab": "route"
+    },
+    {
+      "tag": "New Year",
+      "kind": "invite",
+      "text": "Cycle 8 (1 Jan 2027): LLM-JS, build your own LLM locally in your browser with zero data leaving your device. Bring your family's best toys!",
+      "cta": "Join via Adults' Desk",
+      "tab": "submit"
+    }
+  ],
+  "copyright": "Story, text, poster artwork and marks (c) 2026 Abhishek Choudhary, AyeAI. All rights reserved. Portal code GPL-3.0-only. Community contributions CC BY-SA 4.0 as stated on each item.",
+  "third_party_attributions": [
+    "Leaflet (BSD-2-Clause)",
+    "Natural Earth (public domain)",
+    "world-atlas and topojson-client (ISC)",
+    "Esri World Imagery (Esri attribution when satellite layer selected)",
+    "Google Translate (Google terms)"
+  ],
+  "cycles": [
+    {
+      "id": "c1-tracker",
+      "title": "Cycle 1: Live 26-Hour Global Santa Tracker (Quantum craft)",
+      "cycle": 1,
+      "unlock_date": "2026-12-24",
+      "status": "live",
+      "url": "#pane-route",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser only (0 V external hardware; safe DIY 1.5v toys for physical builds)",
+      "check_line": "Epistemic check: compare the stop UTC timestamp on the HUD with your own clock."
+    },
+    {
+      "id": "c1-comics-builder",
+      "title": "Cycle 1: Kid Comics (3) & Open Toy Builder (file 11)",
+      "cycle": 1,
+      "unlock_date": "2026-12-24",
+      "status": "live",
+      "url": "#pane-comics",
+      "licence": "GPL-3.0-only / CC-BY-SA-4.0",
+      "power_source": "Browser / paper print (safe DIY 1.5v toys only for physical crafts)",
+      "check_line": "Epistemic check: test your toy in Live Preview and confirm zero personal details appear."
+    },
+    {
+      "id": "c1-ilm76",
+      "title": "Cycle 1: Project ILM 76-Language Verified Matrix (file 10)",
+      "cycle": 1,
+      "unlock_date": "2026-12-24",
+      "status": "live",
+      "url": "#pane-route",
+      "licence": "GPL-3.0-only / CC-BY-SA-4.0",
+      "power_source": "Browser only",
+      "check_line": "Epistemic check: search your mother tongue and verify its script direction (LTR or RTL)."
+    },
+    {
+      "id": "c1-catcher",
+      "title": "Cycle 1: Habitat Parcel Catcher",
+      "cycle": 1,
+      "unlock_date": "2026-12-24",
+      "status": "live",
+      "url": "#pane-builder",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser only",
+      "check_line": "Epistemic check: tap the moving target and verify the score increases by 1 on each hit."
+    },
+    {
+      "id": "c2-romenagri",
+      "title": "Cycle 2: Romenagri name-your-toy round trip",
+      "cycle": 2,
+      "unlock_date": "2026-12-26",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser only (safe DIY 1.5v toys)",
+      "check_line": "Epistemic check: convert a toy name to script and back to confirm the round trip matches."
+    },
+    {
+      "id": "c3-tajziya-panini",
+      "title": "Cycle 3: tajziya and PANINI rule loom",
+      "cycle": 3,
+      "unlock_date": "2026-12-27",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser only (safe DIY 1.5v toys)",
+      "check_line": "Epistemic check: step one rule card and check that the output matches the rule."
+    },
+    {
+      "id": "c4-paniniq",
+      "title": "Cycle 4: PANINIq singing oscillators (maths tested, hardware mocked)",
+      "cycle": 4,
+      "unlock_date": "2026-12-28",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser audio / 1.5 V cell mock only (maths tested, hardware mocked)",
+      "check_line": "Epistemic check: compare the heard pitch interval with the displayed frequency ratio."
+    },
+    {
+      "id": "c5-matba",
+      "title": "Cycle 5: matba with Kitab, awaz, khwab print, listen, film toys",
+      "cycle": 5,
+      "unlock_date": "2026-12-29",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser / paper print (safe DIY 1.5v toys)",
+      "check_line": "Epistemic check: open the exported page or audio clip offline and confirm it works."
+    },
+    {
+      "id": "c6-ayefly",
+      "title": "Cycle 6: AyeFly drone arena",
+      "cycle": 6,
+      "unlock_date": "2026-12-30",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser simulation / 1.5 V cell class only",
+      "check_line": "Epistemic check: confirm the simulated flight path stays inside the arena bounds."
+    },
+    {
+      "id": "c7-makers-seal",
+      "title": "Cycle 7: maker's seal with VGC and Tok DOI",
+      "cycle": 7,
+      "unlock_date": "2026-12-31",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Browser only",
+      "check_line": "Epistemic check: recompute the SHA-256 seal and verify every character matches."
+    },
+    {
+      "id": "c8-llmjs-newyear",
+      "title": "Cycle 8: New Year: build your own LLM with LLM-JS, families' best toys",
+      "cycle": 8,
+      "unlock_date": "2027-01-01",
+      "status": "soon",
+      "url": "",
+      "licence": "GPL-3.0-only",
+      "power_source": "Local browser compute (safe DIY 1.5v toys)",
+      "check_line": "Epistemic check: run a local prompt offline and verify zero data leaves your device."
+    }
+  ],
+  "default_view": "globe",
+  "default_layer": "satellite",
+  "dome_repo": "https://github.com/zistgah/dome",
+  "dome_doi": "10.5281/zenodo.21449034",
+  "worlds": [
+    {
+      "id": "earth",
+      "short": "AZ",
+      "label": "Asli Zistgah (Earth)",
+      "pin": "35 Meridian Domes · 197 Open Toy Factories",
+      "gravity": 1.0,
+      "embodiment": "habitat",
+      "r": 1.0,
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "tint": "#1d4ed8",
+      "atmo": "#60a5fa",
+      "domeCount": 35,
+      "description": "Primary living habitat hearth. Satellite Earth default with Zistgah Domes at every stop and 197 Open Toy Factories open globally."
+    },
+    {
+      "id": "moon",
+      "short": "Mah",
+      "label": "Zistgah-e-Mahtab (Mah / Moon)",
+      "pin": "OASIS",
+      "gravity": 0.165,
+      "embodiment": "lander",
+      "r": 0.27,
+      "at": [
+        2.25,
+        0.55,
+        -0.45
+      ],
+      "tint": "#cbd5e1",
+      "atmo": "#94a3b8",
+      "domeLat": -72,
+      "domeLng": 15,
+      "description": "Lunar south-pole sintered regolith habitat dome. Complementary bioform-synthetiform station with lander embodiment (0.165 g)."
+    },
+    {
+      "id": "mars",
+      "short": "ZB",
+      "label": "Zistgah-e-Bahram (ZB / Mars)",
+      "pin": "Mangal Kamna",
+      "gravity": 0.38,
+      "embodiment": "quadrotor",
+      "r": 0.42,
+      "at": [
+        -2.65,
+        0.25,
+        -1.15
+      ],
+      "tint": "#c2410c",
+      "atmo": "#fb923c",
+      "domeLat": 18,
+      "domeLng": -42,
+      "description": "Martian canyon Eco-CEM habitat dome (conceived earlier as Mangal Kamna). Quadrotor embodiment and bounded life-support basins (0.38 g)."
+    }
+  ]
+}
