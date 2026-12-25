@@ -45,3 +45,8 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 > i had asked for imd sattelite data ... weather sat!!!!!!
 >
 > and sattelite and flights real data
+
+## 10. Exact IMD shoreline calibration & real in-app aircraft plotting (2026-12-26 05:20 IST)
+> shoreline is not properly mapped when overlaying imd images
+>
+> and aircraft data.... you created a joke????? open from link below????

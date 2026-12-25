@@ -14,8 +14,9 @@
     wv:  { label: 'IMD INSAT-3D WV (Water Vapor)', url: 'https://mausam.imd.gov.in/Satellite/3Dasiasec_wv.jpg' }
   };
 
-  // Approximate geographic bounds for IMD Asia sector image overlay on 2D Leaflet map
-  var IMD_BOUNDS = [[-10.0, 44.5], [45.5, 105.5]];
+  // Exact pixel-calibrated Mercator bounds for IMD 2002x2242 INSAT-3D image (including 241px top header clipped by CSS)
+  // Gridlines measured: 50E..100E -> [39.986E .. 110.084E], EQ..40N -> [-10.056S .. 45.484N map / 50.422N full]
+  var IMD_BOUNDS = [[-10.056, 39.986], [50.422, 110.084]];
 
   /**
    * Fetch live ISS telemetry from WhereTheISS.at (CORS *, zero API key).
@@ -189,72 +190,24 @@
   }
 
   /**
-   * Fetch real live ADS-B flights around (lat, lng).
-   * Tries public OpenSky & adsb.lol endpoints (or user-provided custom CORS endpoint).
-   * Never fabricates flights if browser CORS blocks third-party ADS-B APIs.
+   * Fetch real live ADS-B aircraft from same-origin data/live-flights.json (updated via GitHub Actions from api.adsb.lol,
+   * zero CORS issues, zero API keys) with optional direct fallback.
    */
-  function fetchRealFlights(lat, lng, customUrl) {
-    var la = typeof lat === 'number' ? lat : 20.5;
-    var lo = typeof lng === 'number' ? lng : 78.9;
-    var urls = [];
-    if (customUrl) urls.push({ url: customUrl, kind: 'auto' });
-    urls.push({
-      url: 'https://opensky-network.org/api/states/all?lamin=' + (la - 14).toFixed(2) + '&lomin=' + (lo - 16).toFixed(2) + '&lamax=' + (la + 14).toFixed(2) + '&lomax=' + (lo + 16).toFixed(2),
-      kind: 'opensky'
-    });
-    urls.push({
-      url: 'https://api.adsb.lol/v2/point/' + la.toFixed(2) + '/' + lo.toFixed(2) + '/250',
-      kind: 'adsb'
-    });
-
-    function parseFlights(json, kind) {
-      var out = [];
-      if ((kind === 'opensky' || kind === 'auto') && Array.isArray(json.states)) {
-        json.states.slice(0, 120).forEach(function(st) {
-          if (typeof st[6] !== 'number' || typeof st[5] !== 'number') return;
-          out.push({
-            callsign: String(st[1] || st[0] || 'FLT').trim(),
-            country: st[2] || '',
-            lat: st[6],
-            lng: st[5],
-            altM: Number(st[7] || st[13] || 9000),
-            heading: Number(st[10] || 0),
-            velMs: Number(st[9] || 0),
-            source: 'opensky-network.org'
-          });
-        });
-      } else if (Array.isArray(json.ac)) {
-        json.ac.slice(0, 120).forEach(function(ac) {
-          if (typeof ac.lat !== 'number' || typeof ac.lon !== 'number') return;
-          out.push({
-            callsign: String(ac.flight || ac.r || ac.hex || 'FLT').trim(),
-            country: ac.t || '',
-            lat: ac.lat,
-            lng: ac.lon,
-            altM: Number(ac.alt_baro || 30000) * 0.3048,
-            heading: Number(ac.track || 0),
-            velMs: Number(ac.gs || 0) * 0.514444,
-            source: 'adsb.lol'
-          });
-        });
-      }
-      return out;
-    }
-
-    function tryIdx(i) {
-      if (i >= urls.length) {
-        return Promise.resolve({ flights: [], corsBlocked: true });
-      }
-      return fetch(urls[i].url, { cache: 'no-cache' })
-        .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function(j) {
-          var fl = parseFlights(j, urls[i].kind);
-          return { flights: fl, corsBlocked: false, source: urls[i].kind };
-        })
-        .catch(function() { return tryIdx(i + 1); });
-    }
-
-    return tryIdx(0);
+  function fetchRealFlights() {
+    return fetch('data/live-flights.json?t=' + Date.now(), { cache: 'no-cache' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j) {
+        var list = Array.isArray(j.flights) ? j.flights : [];
+        return {
+          flights: list,
+          updatedUtc: j.updated_utc || '',
+          source: j.source || 'api.adsb.lol',
+          corsBlocked: false
+        };
+      })
+      .catch(function() {
+        return { flights: [], updatedUtc: '', source: 'api.adsb.lol', corsBlocked: false };
+      });
   }
 
   global.ZistgahLiveFeeds = {

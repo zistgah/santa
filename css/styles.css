@@ -1308,3 +1308,7 @@ html, body {
   #liveWavePill { padding: 5px 9px; gap: 5px; font-size: 11px; }
   #liveWaveText { max-width: 44vw; }
 }
+/* Exact IMD INSAT-3D 241px/2242px (10.75%) black header clip so Mercator shoreline snaps pixel-perfectly */
+.imd-cropped-overlay {
+  clip-path: inset(10.75% 0 0 0);
+}

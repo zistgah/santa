@@ -113,7 +113,11 @@
     function setImdOverlay(url, bounds) {
       if (imdOverlay) { map.removeLayer(imdOverlay); imdOverlay = null; }
       if (!url || !L.imageOverlay) return;
-      imdOverlay = L.imageOverlay(url + '?t=' + Date.now(), bounds || [[-10.0, 44.5], [45.5, 105.5]], { opacity: 0.65, attribution: 'Weather Satellite: IMD Mausam (INSAT-3D)' }).addTo(map);
+      imdOverlay = L.imageOverlay(
+        url + '?t=' + Date.now(),
+        bounds || [[-10.056, 39.986], [50.422, 110.084]],
+        { opacity: 0.68, className: 'imd-cropped-overlay', attribution: 'Weather Satellite: IMD Mausam (INSAT-3D L1C Mercator)' }
+      ).addTo(map);
     }
 
     function setRealSatellites(sats) {

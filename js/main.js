@@ -253,19 +253,15 @@
       var F = global.ZistgahLiveFeeds;
       var flEl = document.getElementById('liveFlightStatus');
       if (!F) return;
-      var st = STOPS[currentStopIdx] || { lat: 20.5, lng: 78.9 };
-      var radar = document.getElementById('liveRadarLink');
-      if (radar) radar.href = 'https://globe.adsb.lol/?lat=' + st.lat.toFixed(2) + '&lon=' + st.lng.toFixed(2) + '&zoom=5';
-      if (flEl) flEl.textContent = 'Fetching live ADS-B flights near ' + (st.name || 'India') + '...';
-      F.fetchRealFlights(st.lat, st.lng).then(function(res) {
+      if (flEl) flEl.textContent = 'Loading real ADS-B aircraft onto Globe & Map...';
+      F.fetchRealFlights().then(function(res) {
         if (res.flights && res.flights.length) {
           if (globe && globe.setRealFlights) globe.setRealFlights(res.flights);
           if (map2d && map2d.setRealFlights) map2d.setRealFlights(res.flights);
-          if (flEl) flEl.textContent = 'LIVE: ' + res.flights.length + ' real ADS-B flights plotted (' + res.source + ')';
-        } else if (res.corsBlocked) {
-          if (flEl) flEl.textContent = 'Browser CORS blocked direct ADS-B JSON on static GitHub Pages — use "Open Live ADS-B Radar" below.';
+          var ts = res.updatedUtc ? (' · ' + res.updatedUtc.replace('T', ' ').replace('Z', ' UTC')) : '';
+          if (flEl) flEl.textContent = 'LIVE: ' + res.flights.length + ' real ADS-B aircraft plotted (' + res.source + ts + ')';
         } else {
-          if (flEl) flEl.textContent = 'No live ADS-B aircraft returned in this sector right now.';
+          if (flEl) flEl.textContent = 'No ADS-B aircraft loaded yet; retry in a moment.';
         }
       });
     }
