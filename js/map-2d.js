@@ -105,7 +105,39 @@
     var sleighMarker = L.marker([STOPS[0].lat, STOPS[0].lng], { icon: sleighIcon, zIndexOffset: 1200 }).addTo(map);
     var meridianWaveLayer = L.layerGroup().addTo(map);
     var factoryLayer = L.layerGroup().addTo(map);
+    var realSatLayer = L.layerGroup().addTo(map);
+    var realFlightLayer = L.layerGroup().addTo(map);
+    var imdOverlay = null;
     var quantumMeridianEnabled = true;
+
+    function setImdOverlay(url, bounds) {
+      if (imdOverlay) { map.removeLayer(imdOverlay); imdOverlay = null; }
+      if (!url || !L.imageOverlay) return;
+      imdOverlay = L.imageOverlay(url + '?t=' + Date.now(), bounds || [[-10.0, 44.5], [45.5, 105.5]], { opacity: 0.65, attribution: 'Weather Satellite: IMD Mausam (INSAT-3D)' }).addTo(map);
+    }
+
+    function setRealSatellites(sats) {
+      realSatLayer.clearLayers();
+      if (!Array.isArray(sats)) return;
+      sats.forEach(function(sat) {
+        var isISS = sat.kind === 'station';
+        var isInsat = String(sat.name || '').toUpperCase().indexOf('INSAT') !== -1;
+        var col = isISS ? '#fef08a' : (isInsat ? '#34d399' : '#38bdf8');
+        var m = L.circleMarker([sat.lat, sat.lng], { radius: isISS ? 7 : 5, color: col, fillColor: col, fillOpacity: 0.9, weight: 2 });
+        if (m.bindTooltip) m.bindTooltip(sat.name + ' (' + Math.round(sat.altKm) + ' km · ' + sat.source + ')', { direction: 'top' });
+        m.addTo(realSatLayer);
+      });
+    }
+
+    function setRealFlights(flights) {
+      realFlightLayer.clearLayers();
+      if (!Array.isArray(flights)) return;
+      flights.forEach(function(fl) {
+        var m = L.circleMarker([fl.lat, fl.lng], { radius: 4, color: '#f59e0b', fillColor: '#fde047', fillOpacity: 0.95, weight: 1 });
+        if (m.bindTooltip) m.bindTooltip('Flight ' + fl.callsign + ' (' + Math.round(fl.altM) + ' m · ' + fl.source + ')', { direction: 'top' });
+        m.addTo(realFlightLayer);
+      });
+    }
 
     function renderOverlay(activeIdx, waveNumber) {
       meridianWaveLayer.clearLayers();
@@ -160,6 +192,9 @@
         map.removeLayer(activeTileLayer);
         activeTileLayer = TILE_LAYERS[key].addTo(map);
       },
+      setImdOverlay: setImdOverlay,
+      setRealSatellites: setRealSatellites,
+      setRealFlights: setRealFlights,
       setQuantumMeridianMode: function(enabled) {
         quantumMeridianEnabled = Boolean(enabled);
       },

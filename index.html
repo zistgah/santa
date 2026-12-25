@@ -28,7 +28,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v6.0",
+  "version": "2026.12.25-v6.1",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -607,11 +607,11 @@ So? 100s:Billions?</pre>
   </aside>
 </div>
 
-<!-- Floating Edge Icon Dock (ALL bars and menus folded inside labeled icons; click confirms intention first) -->
+<!-- Floating Edge Icon Dock (local panels open in 1 click; external live feeds confirm ONCE per session) -->
 <nav id="iconDock" class="no-print" aria-label="Zistgah tracker controls">
   <button type="button" class="dock-icon" id="dockRouteBtn" title="Route & Apparition Waves" aria-label="Route and Apparition Waves"><span>&#x1F9ED;</span><span class="dock-lbl">Waves</span></button>
   <button type="button" class="dock-icon" id="dockWorldsBtn" title="Worlds & Map Layers (AZ, Mah, ZB)" aria-label="Worlds and Map Layers"><span>&#x1F30D;</span><span class="dock-lbl">Worlds</span></button>
-  <button type="button" class="dock-icon" id="dockSatBtn" title="Include Satellite Data & Show Satellites" aria-label="Include Satellite Data and Show Satellites"><span>&#x1F6F0;&#xFE0F;</span><span class="dock-lbl">Satellite</span></button>
+  <button type="button" class="dock-icon" id="dockSatBtn" title="IMD Weather Sat, Real Satellites & Live Flights" aria-label="IMD Weather Sat, Real Satellites and Live Flights"><span>&#x1F6F0;&#xFE0F;</span><span class="dock-lbl">Live Sat</span></button>
   <button type="button" class="dock-icon" id="dockOrreryBtn" title="To-Scale Chakra Orrery (Solar System, Stars, Constellations)" aria-label="To-Scale Chakra Orrery"><span>&#x1FA90;</span><span class="dock-lbl">Orrery</span></button>
   <button type="button" class="dock-icon" id="dockEcosystemBtn" title="Ecosystem Messages & Contribute" aria-label="Ecosystem Messages and Contribute"><span>&#x1F3DB;&#xFE0F;</span><span class="dock-lbl">Ecosystem</span></button>
   <button type="button" class="dock-icon" id="dockWorkshopBtn" title="Workshop, Comics, Toy Builder & Adults' Desk" aria-label="Open Workshop"><span>&#x1F381;</span><span class="dock-lbl">Workshop</span></button>
@@ -703,6 +703,35 @@ So? 100s:Billions?</pre>
   <div id="google_translate_element"></div>
 </div>
 
+<!-- Popover 5: Live IMD Weather Satellite, Real Satellites & Real Flights (collapsed by default) -->
+<div id="popLive" class="icon-popover" role="dialog" aria-label="IMD Weather Satellite, Real Satellites, and Live Flights">
+  <div class="pop-header"><span>IMD Weather Sat · Real Satellites · Flights</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div style="font-size:11.5px;color:#94a3b8;margin-bottom:6px;">Real live external feeds (loaded only after your single confirmation):</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+    <button type="button" class="btn btn-sm btn-gold" id="liveEsriBtn">Esri Satellite Earth</button>
+    <button type="button" class="btn btn-sm btn-slate" id="liveCloudsBtn">Global IR Clouds</button>
+    <button type="button" class="btn btn-sm btn-slate" id="liveSatsBtn">Real Satellites</button>
+    <button type="button" class="btn btn-sm btn-slate" id="liveFlightsBtn">Real Flights</button>
+  </div>
+  <div id="liveSatStatus" style="font-size:11px;color:#7dd3fc;margin-bottom:4px;">Satellites: click Real Satellites to fetch ISS (wheretheiss.at) + INSAT-3D/NOAA (CelesTrak NORAD GP)</div>
+  <div id="liveFlightStatus" style="font-size:11px;color:#fde68a;margin-bottom:8px;">Flights: click Real Flights to fetch live ADS-B aircraft around the active stop</div>
+  <div style="border-top:1px solid #334155;padding-top:8px;margin-top:4px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+      <strong style="font-size:12px;color:#6ee7b7;">IMD Mausam INSAT-3D (Live)</strong>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="eco-btn" data-imd-ch="ir1">IR1</button>
+        <button type="button" class="eco-btn" data-imd-ch="vis">VIS</button>
+        <button type="button" class="eco-btn" data-imd-ch="wv">WV</button>
+      </div>
+    </div>
+    <img id="imdSatImg" alt="Live IMD INSAT-3D Weather Satellite" style="width:100%;border-radius:8px;border:1px solid #334155;display:none;background:#020617;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+      <button type="button" class="eco-btn" id="imdMapOverlayBtn">Overlay IMD on 2D Map</button>
+      <a id="liveRadarLink" href="https://globe.adsb.lol/?lat=20.5&lon=78.9&zoom=5" target="_blank" rel="noopener noreferrer" class="eco-btn" style="text-decoration:none;">Open Live ADS-B Radar</a>
+    </div>
+  </div>
+</div>
+
 <!-- Orrery HUD (only shown in Orrery mode) -->
 <div id="orreryHud" role="region" aria-label="Chakra Orrery controls">
   <span id="orreryDateReadout">2026-12-25 UTC | To-Scale AU</span>
@@ -735,6 +764,7 @@ So? 100s:Billions?</pre>
 <script src="js/app-config.js"></script>
 <script src="js/intention-gate.js"></script>
 <script src="js/share-card.js"></script>
+<script src="js/live-feeds.js"></script>
 <script src="js/globe-textures.js"></script>
 <script src="js/worlds-dome.js"></script>
 <script src="js/orrery-chakra.js"></script>

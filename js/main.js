@@ -13,7 +13,10 @@
     var waveNumber = 1;
     var flightTimer = null;
     var quantumMeridianEnabled = true;
+    var externalConsentGiven = false;
     var satelliteApproved = false;
+    var activeImdChannel = 'ir1';
+    var satRefreshTimer = null;
     var activeLayer = ZCFG.default_layer || 'satellite';
     var activeView = ZCFG.default_view || 'globe';
     var activeWorldId = 'earth';
@@ -192,26 +195,96 @@
       }
     }
 
-    // --- Satellite Data & Orbital Satellites (EXPLICIT INTENTION REQUIRED!) ---
-    function requestSatelliteData() {
-      if (satelliteApproved) {
-        if (globe) globe.setSatellitesVisible(true);
-        U.showToast('Satellite imagery & orbital satellites active');
+    // --- Single Once-Per-Session Consent for ALL External Live Data (ZERO nagging on every click!) ---
+    function ensureExternalConsent(onReady) {
+      if (externalConsentGiven) {
+        if (onReady) onReady();
         return;
       }
       askIntention({
-        title: 'Include Satellite Data & Show Satellites',
-        body: 'This will fetch external Satellite Earth imagery tiles (Esri World Imagery) and overlay animated illustrative satellite orbits (ISS, Weather/Met, Earth-Obs, GNSS). No personal data is sent.',
-        disclaimer: 'Disclaimer: Contains AI. Under adult supervision only. Satellite imagery is fetched from Esri World Imagery; plotted satellite orbits are illustrative educational models, not real-time tracking.',
-        confirmLabel: 'Confirm & Load Satellite Data',
+        title: 'Enable Live External Data & Weather Satellite',
+        body: 'Confirm once for this session to load live external feeds: IMD Mausam INSAT-3D weather satellite (mausam.imd.gov.in), RainViewer global IR clouds, Esri Satellite Earth, real satellites (WhereTheISS.at + CelesTrak NORAD GP), and real ADS-B flights (OpenSky / adsb.lol). Zero personal data is sent.',
+        disclaimer: 'Disclaimer: Contains AI. Under adult supervision only. External imagery and telemetry come from third-party public services and are for educational viewing, not navigation or safety-critical use.',
+        confirmLabel: 'Confirm Once & Load Live Data',
+        isLocal: false,
         onConfirm: function() {
+          externalConsentGiven = true;
           satelliteApproved = true;
-          activeLayer = 'satellite';
-          if (globe) globe.enableSatelliteData();
-          if (map2d) map2d.setLayer('satellite');
           var satBtn = document.getElementById('dockSatBtn');
           if (satBtn) satBtn.classList.add('enabled');
-          U.showToast('Satellite Earth imagery & orbital satellites enabled');
+          if (onReady) onReady();
+        }
+      });
+    }
+
+    function loadImdImage(ch) {
+      var F = global.ZistgahLiveFeeds;
+      if (!F || !F.IMD_PRODUCTS[ch]) return;
+      activeImdChannel = ch;
+      var img = document.getElementById('imdSatImg');
+      if (img) {
+        img.src = F.IMD_PRODUCTS[ch].url + '?t=' + Date.now();
+        img.style.display = 'block';
+      }
+      U.showToast('Loaded live ' + F.IMD_PRODUCTS[ch].label);
+    }
+
+    function refreshRealSatellites() {
+      var F = global.ZistgahLiveFeeds;
+      var stEl = document.getElementById('liveSatStatus');
+      if (!F) return;
+      if (stEl) stEl.textContent = 'Fetching real ISS + INSAT-3D / NOAA satellites...';
+      Promise.all([
+        F.fetchLiveISS().catch(function() { return null; }),
+        F.fetchRealWeatherSatellites(28).catch(function() { return []; })
+      ]).then(function(res) {
+        var iss = res[0];
+        var sats = res[1] || [];
+        if (iss) sats.unshift(iss);
+        if (globe && globe.setRealSatellites) globe.setRealSatellites(sats);
+        if (map2d && map2d.setRealSatellites) map2d.setRealSatellites(sats);
+        var insatNames = sats.filter(function(s) { return String(s.name).toUpperCase().indexOf('INSAT') !== -1; }).map(function(s) { return s.name; });
+        var issTxt = iss ? ('ISS: ' + iss.lat.toFixed(1) + ', ' + iss.lng.toFixed(1) + ' (' + Math.round(iss.altKm) + ' km, ' + Math.round(iss.velKmh) + ' km/h)') : 'ISS unavailable';
+        if (stEl) stEl.textContent = 'LIVE (' + sats.length + ' real sats) | ' + issTxt + (insatNames.length ? (' | ' + insatNames.slice(0, 3).join(', ')) : '');
+      });
+    }
+
+    function refreshRealFlights() {
+      var F = global.ZistgahLiveFeeds;
+      var flEl = document.getElementById('liveFlightStatus');
+      if (!F) return;
+      var st = STOPS[currentStopIdx] || { lat: 20.5, lng: 78.9 };
+      var radar = document.getElementById('liveRadarLink');
+      if (radar) radar.href = 'https://globe.adsb.lol/?lat=' + st.lat.toFixed(2) + '&lon=' + st.lng.toFixed(2) + '&zoom=5';
+      if (flEl) flEl.textContent = 'Fetching live ADS-B flights near ' + (st.name || 'India') + '...';
+      F.fetchRealFlights(st.lat, st.lng).then(function(res) {
+        if (res.flights && res.flights.length) {
+          if (globe && globe.setRealFlights) globe.setRealFlights(res.flights);
+          if (map2d && map2d.setRealFlights) map2d.setRealFlights(res.flights);
+          if (flEl) flEl.textContent = 'LIVE: ' + res.flights.length + ' real ADS-B flights plotted (' + res.source + ')';
+        } else if (res.corsBlocked) {
+          if (flEl) flEl.textContent = 'Browser CORS blocked direct ADS-B JSON on static GitHub Pages — use "Open Live ADS-B Radar" below.';
+        } else {
+          if (flEl) flEl.textContent = 'No live ADS-B aircraft returned in this sector right now.';
+        }
+      });
+    }
+
+    function requestSatelliteData() {
+      ensureExternalConsent(function() {
+        togglePopover('popLive', document.getElementById('dockSatBtn'));
+        loadImdImage(activeImdChannel);
+        if (globe) globe.enableSatelliteData();
+        if (map2d) map2d.setLayer('satellite');
+        refreshRealSatellites();
+        refreshRealFlights();
+        if (global.ZistgahLiveFeeds && globe && globe.setWeatherCloudTexture) {
+          global.ZistgahLiveFeeds.loadRainViewerIRCloudTexture(function(tex) {
+            globe.setWeatherCloudTexture(tex);
+          });
+        }
+        if (!satRefreshTimer) {
+          satRefreshTimer = global.setInterval(refreshRealSatellites, 20000);
         }
       });
     }
@@ -322,76 +395,23 @@
       }, 280);
     }
 
-    // --- Wire Edge Icon Dock (each icon confirms intention first!) ---
-    function bindDockIcon(btnId, opts) {
-      var btn = document.getElementById(btnId);
-      if (!btn) return;
-      btn.addEventListener('click', function() {
-        if (opts.directIfOpen && opts.popoverId) {
-          var pop = document.getElementById(opts.popoverId);
-          if (pop && pop.classList.contains('open')) { closeAllPopovers(); return; }
-        }
-        askIntention({
-          title: opts.title,
-          body: opts.body,
-          disclaimer: opts.disclaimer,
-          confirmLabel: opts.confirmLabel || 'Open',
-          isLocal: Boolean(opts.isLocal),
-          onConfirm: function() {
-            if (opts.popoverId) togglePopover(opts.popoverId, btn);
-            if (opts.onConfirm) opts.onConfirm(btn);
-          }
-        });
-      });
-    }
-
-    bindDockIcon('dockRouteBtn', {
-      title: 'Open Route & Apparition Waves',
-      body: 'View the 35 UTC meridian stops, slider, wave controls, and Quantum Tumtum status.',
-      popoverId: 'popRoute',
-      isLocal: true,
-      directIfOpen: true
-    });
-    bindDockIcon('dockWorldsBtn', {
-      title: 'Switch World or Map Layers',
-      body: 'Choose between 3D Globe (AZ Earth, Mah Moon, ZB Mars), 2D Map, and base layers. External satellite imagery is only loaded if you confirm Satellite Data.',
-      popoverId: 'popWorlds',
-      isLocal: true,
-      directIfOpen: true
-    });
+    // --- Wire Edge Icon Dock (LOCAL PANELS OPEN IN 1 CLICK! External data confirms ONCE per session!) ---
+    var rBtn = document.getElementById('dockRouteBtn');
+    if (rBtn) rBtn.addEventListener('click', function() { togglePopover('popRoute', rBtn); });
+    var wBtn = document.getElementById('dockWorldsBtn');
+    if (wBtn) wBtn.addEventListener('click', function() { togglePopover('popWorlds', wBtn); });
     var satDockBtn = document.getElementById('dockSatBtn');
     if (satDockBtn) satDockBtn.addEventListener('click', requestSatelliteData);
-
-    bindDockIcon('dockOrreryBtn', {
-      title: 'Open To-Scale Chakra Orrery',
-      body: 'Launch the offline 3D Solar System Orrery powered by project-ilm/chakra with Sun, planets, Moon (Mah), stars, and constellations.',
-      disclaimer: 'Disclaimer: Low-precision analytic ephemeris for education and cultural exploration, not navigation or safety-critical use.',
-      confirmLabel: 'Launch Orrery',
-      isLocal: true,
-      onConfirm: function() { setViewMode('orrery'); }
-    });
-    bindDockIcon('dockEcosystemBtn', {
-      title: 'Ecosystem Messages & Contribute',
-      body: 'Open Praktan Express messages, Cycle timetable, and zero-PII invitations to contribute via the Adults\' Desk.',
-      popoverId: 'popEcosystem',
-      isLocal: true,
-      directIfOpen: true
-    });
-    bindDockIcon('dockWorkshopBtn', {
-      title: 'Open Workshop & Adults\' Desk',
-      body: 'Open the collapsed Workshop drawer containing Route & 76 ILM languages, Kid Comics, Toy Builder (1.5 V safe DIY), and the zero-PII Adults\' Desk.',
-      confirmLabel: 'Open Workshop',
-      isLocal: true,
-      onConfirm: function() { openWorkshopTab('route'); }
-    });
-    bindDockIcon('dockTranslateBtn', {
-      title: 'Load Google Translate?',
-      body: 'This will load an external script from translate.google.com to translate page text. Zero personal data is sent by this portal.',
-      disclaimer: 'External service: Google Translate (subject to Google terms).',
-      confirmLabel: 'Load Translate',
-      onConfirm: function() {
-        var pop = document.getElementById('popTranslate');
-        if (pop) pop.classList.add('open');
+    var oBtn = document.getElementById('dockOrreryBtn');
+    if (oBtn) oBtn.addEventListener('click', function() { closeAllPopovers(); setViewMode('orrery'); });
+    var eBtn = document.getElementById('dockEcosystemBtn');
+    if (eBtn) eBtn.addEventListener('click', function() { togglePopover('popEcosystem', eBtn); });
+    var wsBtn = document.getElementById('dockWorkshopBtn');
+    if (wsBtn) wsBtn.addEventListener('click', function() { openWorkshopTab('route'); });
+    var tBtn = document.getElementById('dockTranslateBtn');
+    if (tBtn) tBtn.addEventListener('click', function() {
+      ensureExternalConsent(function() {
+        togglePopover('popTranslate', tBtn);
         if (!document.getElementById('gtrans-script')) {
           global.googleTranslateElementInit = function() {
             new google.translate.TranslateElement({ pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE }, 'google_translate_element');
@@ -402,6 +422,39 @@
           sc.async = true;
           document.body.appendChild(sc);
         }
+      });
+    });
+
+    // Wire Live Data Popover buttons
+    var liveEsriBtn = document.getElementById('liveEsriBtn');
+    if (liveEsriBtn) liveEsriBtn.addEventListener('click', function() {
+      if (globe) globe.enableSatelliteData();
+      if (map2d) map2d.setLayer('satellite');
+      U.showToast('Esri Satellite Earth loaded');
+    });
+    var liveCloudsBtn = document.getElementById('liveCloudsBtn');
+    if (liveCloudsBtn) liveCloudsBtn.addEventListener('click', function() {
+      if (global.ZistgahLiveFeeds && globe && globe.setWeatherCloudTexture) {
+        global.ZistgahLiveFeeds.loadRainViewerIRCloudTexture(function(tex) {
+          globe.setWeatherCloudTexture(tex);
+          U.showToast('Loaded live RainViewer Global IR weather clouds');
+        });
+      }
+    });
+    var liveSatsBtn = document.getElementById('liveSatsBtn');
+    if (liveSatsBtn) liveSatsBtn.addEventListener('click', refreshRealSatellites);
+    var liveFlightsBtn = document.getElementById('liveFlightsBtn');
+    if (liveFlightsBtn) liveFlightsBtn.addEventListener('click', refreshRealFlights);
+    document.querySelectorAll('[data-imd-ch]').forEach(function(b) {
+      b.addEventListener('click', function() { loadImdImage(b.getAttribute('data-imd-ch')); });
+    });
+    var imdMapBtn = document.getElementById('imdMapOverlayBtn');
+    if (imdMapBtn) imdMapBtn.addEventListener('click', function() {
+      setViewMode('map2d');
+      var F = global.ZistgahLiveFeeds;
+      if (map2d && map2d.setImdOverlay && F && F.IMD_PRODUCTS[activeImdChannel]) {
+        map2d.setImdOverlay(F.IMD_PRODUCTS[activeImdChannel].url, F.IMD_BOUNDS);
+        U.showToast('Overlaid live IMD INSAT-3D on 2D Map');
       }
     });
 

@@ -38,3 +38,10 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 
 ## 8. Viral-grade UI/UX polish pass (2026-12-26 04:31 IST)
 > go... lets see what you can do... its ui ux so technically safe... surprise me... and the users
+
+## 9. Disclaimer once only, real IMD weather satellite, real satellites & real flights (2026-12-26 04:55 IST)
+> [ARE: degree=low; register=informal; languages=en; target=assistant] disclaimer is once... on every click will drive away users
+>
+> i had asked for imd sattelite data ... weather sat!!!!!!
+>
+> and sattelite and flights real data
