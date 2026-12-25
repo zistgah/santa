@@ -1,0 +1,24 @@
+Zistgah Live Santa Tracker Map & Open Toy Factory (Project ILM 76)
+
+Portal code:
+  SPDX-License-Identifier: GPL-3.0-only
+  See the LICENSE file in this repository for the full GNU General Public
+  License v3.0 text.
+
+Story, text, poster artwork, and marks:
+  Copyright (c) 2026 Abhishek Choudhary, AyeAI. All rights reserved.
+
+Community contributions:
+  CC BY-SA 4.0 as stated on each item.
+
+Third-party attributions:
+  - Leaflet (BSD-2-Clause)
+  - Natural Earth (public domain)
+  - world-atlas and topojson-client (ISC)
+  - Esri World Imagery (Esri attribution when satellite layer selected)
+  - Google Translate (Google terms)
+
+Provenance:
+  Canonical source file: Zistgah_Santa_Tracker_FINAL_v3.0_index.html
+  Byte size: 164162 bytes
+  SHA-256: 92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54
