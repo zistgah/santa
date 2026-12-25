@@ -1179,3 +1179,132 @@ html, body {
 }
 #sidePanel.collapsed { display: none !important; }
 #sidePanel.mobile-open { display: flex !important; position: fixed; top: 28px; right: 0; bottom: 0; width: min(410px, 100vw); z-index: 700; }
+/* === v6.0: Viral-Grade Glassmorphic Labeled Dock, Live Wave Pulse Pill & Sky Labels === */
+#iconDock {
+  top: 40px;
+  left: 10px;
+  gap: 6px;
+}
+.dock-icon {
+  width: 56px;
+  height: 48px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  padding: 3px 2px;
+}
+.dock-icon .dock-lbl {
+  font: 700 9px/1 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #cbd5e1;
+}
+.dock-icon.active .dock-lbl { color: #111827; }
+.dock-icon:hover {
+  transform: translateY(-1px) scale(1.04);
+  border-color: #fde047;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+}
+.icon-popover {
+  left: 74px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(15, 23, 42, 0.90);
+}
+#liveWavePill {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  z-index: 635;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.wave-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8);
+  animation: wavePulse 1.8s infinite;
+  flex-shrink: 0;
+}
+@keyframes wavePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8); }
+  70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+#liveWaveText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 52vw;
+  color: #fde68a;
+}
+.pill-mini-btn {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font: 700 11px/1.1 system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pill-mini-btn:hover { border-color: #fde047; color: #fff; }
+.pill-mini-btn.gold { background: #f59e0b; color: #111827; border-color: #fbbf24; }
+.orrery-label {
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 2px 7px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.orrery-label:hover { border-color: #fde047; color: #fef08a; }
+.orrery-sky-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: rgba(125, 211, 252, 0.72);
+  font: 600 9.5px/1 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 350;
+  white-space: nowrap;
+}
+.orrery-sky-label.nak {
+  color: rgba(253, 230, 138, 0.72);
+  text-transform: none;
+}
+.intention-remember {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .dock-icon { width: 48px; height: 42px; font-size: 15px; }
+  .dock-icon .dock-lbl { font-size: 8px; }
+  .icon-popover { left: 64px; }
+  #liveWavePill { padding: 5px 9px; gap: 5px; font-size: 11px; }
+  #liveWaveText { max-width: 44vw; }
+}

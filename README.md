@@ -2,7 +2,7 @@
 
 Live global **3D Satellite Earth Globe** with **`zistgah/dome`** geodesic habitats at every stop (35 meridians, 197 Open Toy Factories), **Mah (`Zistgah-e-Mahtab`, Moon)**, and **ZB (`Zistgah-e-Bahram`, Mars)** (Project ILM 76).
 
-- **Current version:** `2026.12.25-v5.1` (full-viewport Globe/Map/Orrery stage, all boxes collapsed by default, exact 1-line AI disclaimer, edge icon dock with reusable intention gates, offline/night globes rendered from `project-ilm/chakra` COAST with zero API keys, on-demand Esri Satellite Data & orbital satellites, to-scale Solar System Orrery with 2D fallback)
+- **Current version:** `2026.12.25-v6.0` (viral-grade glassmorphic UX: labeled edge icon dock, living globe drift & meteor streaks, pulsing Quantum Tumtum beacon, Sun corona + clickable planets + constellation/nakṣatra labels in Chakra Orrery, slim live wave pulse pill, deep links, and offline 1200x630 PNG postcard generator — 100% offline/zero-PII/intention-gated)
 - **Initial canonical build:** `Zistgah_Santa_Tracker_FINAL_v3.0_index.html` (`164162` bytes, SHA-256 `92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54`)
 - **Live URL:** https://zistgah.org/santa/
 - **First archive:** [Zistgah Live Santa Tracker Map & Open Toy Factory | Project ILM 76](https://archive.is/mGcIT)

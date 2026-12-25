@@ -214,16 +214,41 @@
     sGeo.setAttribute('color', new THREE.Float32BufferAttribute(starColors, 3));
     starGroup.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ size: 1.9, vertexColors: true, transparent: true, opacity: 0.95 })));
 
-    // Constellation stick-figures
-    var constLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 });
+    // Constellation stick-figures + optional constellation & nakshatra labels
+    var constLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+    var showSkyLabels = true;
+    var skyLabelNodes = [];
+
     CONSTELLATIONS.forEach(function(c) {
+      var anchor = null;
       c.pairs.forEach(function(pair) {
         var a = starMap[pair[0]];
         var b = starMap[pair[1]];
         if (!a || !b) return;
+        if (!anchor) anchor = a;
         var g = new THREE.BufferGeometry().setFromPoints([a, b]);
         starGroup.add(new THREE.Line(g, constLineMat));
       });
+      if (anchor) {
+        var cl = document.createElement('div');
+        cl.className = 'orrery-sky-label';
+        cl.textContent = c.name;
+        container.appendChild(cl);
+        skyLabelNodes.push({ el: cl, pos: anchor });
+      }
+    });
+
+    // Bright named nakshatra yogatara markers (Sirius, Polaris/Dhruva, Spica/Citra, Antares/Jyeshtha, Vega/Abhijit)
+    var FEATURED_STARS = ['Polaris', 'Sirius', 'Spica', 'Antares', 'Vega', 'Arcturus', 'Aldebaran', 'Betelgeuse'];
+    starsArr.forEach(function(st) {
+      if (FEATURED_STARS.indexOf(st[3]) === -1) return;
+      var v = starMap[st[3]];
+      if (!v) return;
+      var sl = document.createElement('div');
+      sl.className = 'orrery-sky-label nak';
+      sl.textContent = st[4] ? (st[3] + ' · ' + st[4]) : st[3];
+      container.appendChild(sl);
+      skyLabelNodes.push({ el: sl, pos: v });
     });
 
     // Subtle background deep-field stars
@@ -252,7 +277,19 @@
     );
     scene.add(moonMesh);
 
+    // Radiant procedural Sun corona sprite
+    if (global.ZistgahGlobeTextures && global.ZistgahGlobeTextures.makeGlowSpriteTexture) {
+      var sunCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: global.ZistgahGlobeTextures.makeGlowSpriteTexture('rgba(254,249,195,1)', 'rgba(245,158,11,0.55)'),
+        transparent: true,
+        depthWrite: false
+      }));
+      sunCorona.scale.set(1.65, 1.65, 1);
+      scene.add(sunCorona);
+    }
+
     var labelEls = {};
+    var planetInfo = {};
     PLANETS.forEach(function(p) {
       var mat = p.id === 'Sun'
         ? new THREE.MeshBasicMaterial({ color: p.color })
@@ -269,9 +306,15 @@
         mesh.add(ring);
       }
 
-      var lbl = document.createElement('div');
+      var lbl = document.createElement('button');
+      lbl.type = 'button';
       lbl.className = 'orrery-label';
       lbl.textContent = p.label;
+      lbl.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        var info = planetInfo[p.id] || (p.label + ' (' + p.a + ' AU)');
+        if (global.ZistgahUtils && global.ZistgahUtils.showToast) global.ZistgahUtils.showToast(info);
+      });
       container.appendChild(lbl);
       labelEls[p.id] = lbl;
     });
@@ -314,14 +357,17 @@
         if (!mesh) return;
         if (p.id === 'Sun') {
           mesh.position.set(0, 0, 0);
+          planetInfo.Sun = 'Sun (0.00 AU) | Center of the Chakra Orrery';
           return;
         }
         if (p.id === 'Earth') {
           var su = CHAKRA.sunLon(dayNo);
-          var er = scaleRadius(Math.hypot(su.xs, su.ys), scaleMode);
+          var erAU = Math.hypot(su.xs, su.ys);
+          var er = scaleRadius(erAU, scaleMode);
           var ea = Math.atan2(-su.ys, -su.xs);
           earthPos.set(er * Math.cos(ea), 0, -er * Math.sin(ea));
           mesh.position.copy(earthPos);
+          planetInfo.Earth = 'Earth (AZ) | ' + erAU.toFixed(3) + ' AU | 35 Zistgah Domes + Mah (Moon)';
           return;
         }
         var el = CHAKRA.ELEM[p.id](dayNo);
@@ -330,6 +376,7 @@
         var sr = scaleRadius(hr, scaleMode);
         var factor = hr > 0 ? sr / hr : 0;
         mesh.position.set(h.xh * factor, h.zh * factor, -h.yh * factor);
+        planetInfo[p.id] = p.label + ' | ' + hr.toFixed(2) + ' AU from Sun (Chakra ephemeris)';
       });
 
       // Moon (Mah) around Earth (AZ)
@@ -378,6 +425,14 @@
         el.style.display = 'block';
         el.style.left = Math.round((v.x * 0.5 + 0.5) * w) + 'px';
         el.style.top = Math.round((-v.y * 0.5 + 0.5) * h - 10) + 'px';
+      });
+      skyLabelNodes.forEach(function(item) {
+        if (!showSkyLabels) { item.el.style.display = 'none'; return; }
+        var sv = item.pos.clone().project(camera);
+        if (sv.z > 1 || sv.z < -1) { item.el.style.display = 'none'; return; }
+        item.el.style.display = 'block';
+        item.el.style.left = Math.round((sv.x * 0.5 + 0.5) * w) + 'px';
+        item.el.style.top = Math.round((-sv.y * 0.5 + 0.5) * h) + 'px';
       });
     }
 
@@ -428,6 +483,8 @@
         rebuildOrbits();
         desiredDist = scaleMode === 'true' ? 24 : 15;
       },
+      setSkyLabelsVisible: function(vis) { showSkyLabels = Boolean(vis); },
+      isSkyLabelsVisible: function() { return showSkyLabels; },
       setPlaying: function(play) { simPlaying = Boolean(play); },
       isPlaying: function() { return simPlaying; },
       resetEpoch: function() { simDaysOffset = 0; },

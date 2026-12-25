@@ -8,6 +8,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <meta name="generator" content="Zistgah Santa Tracker & Open Toy Factory (Project-ILM)">
+<meta name="description" content="Zero-PII, offline-first 3D Santa Tracker Globe with 35 Zistgah Domes, 197 Open Toy Factories, Mah (Moon), ZB (Mars), 76 ILM languages, and a To-Scale Chakra Solar System Orrery.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zistgah.org/santa/">
+<meta property="og:title" content="Zistgah Santa Tracker Globe &amp; Open Toy Factory | AZ · Mah · ZB | Chakra Orrery">
+<meta property="og:description" content="Explore 35 Zistgah Domes, 197 Open Toy Factories, Mah (Moon), ZB (Mars), and a To-Scale Solar System Orrery. Zero-PII, offline-first, 76 ILM languages.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zistgah Santa Tracker Globe &amp; Chakra Orrery">
+<meta name="twitter:description" content="35 Zistgah Domes · 197 Open Toy Factories · AZ, Mah, ZB · To-Scale Solar System Orrery · Zero-PII.">
 <title>Zistgah Live Santa Tracker Globe &amp; Chakra Orrery | AZ, Mah, ZB | Project ILM 76</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/styles.css">
@@ -20,7 +28,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v5.1",
+  "version": "2026.12.25-v6.0",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -599,16 +607,26 @@ So? 100s:Billions?</pre>
   </aside>
 </div>
 
-<!-- Floating Edge Icon Dock (ALL bars and menus folded inside icons; click confirms intention first) -->
+<!-- Floating Edge Icon Dock (ALL bars and menus folded inside labeled icons; click confirms intention first) -->
 <nav id="iconDock" class="no-print" aria-label="Zistgah tracker controls">
-  <button type="button" class="dock-icon" id="dockRouteBtn" title="Route & Apparition Waves" aria-label="Route and Apparition Waves">&#x1F9ED;</button>
-  <button type="button" class="dock-icon" id="dockWorldsBtn" title="Worlds & Map Layers (AZ, Mah, ZB)" aria-label="Worlds and Map Layers">&#x1F30D;</button>
-  <button type="button" class="dock-icon" id="dockSatBtn" title="Include Satellite Data & Show Satellites" aria-label="Include Satellite Data and Show Satellites">&#x1F6F0;&#xFE0F;</button>
-  <button type="button" class="dock-icon" id="dockOrreryBtn" title="To-Scale Chakra Orrery (Solar System, Stars, Constellations)" aria-label="To-Scale Chakra Orrery">&#x1FA90;</button>
-  <button type="button" class="dock-icon" id="dockEcosystemBtn" title="Ecosystem Messages & Contribute" aria-label="Ecosystem Messages and Contribute">&#x1F3DB;&#xFE0F;</button>
-  <button type="button" class="dock-icon" id="dockWorkshopBtn" title="Workshop, Comics, Toy Builder & Adults' Desk" aria-label="Open Workshop">&#x1F381;</button>
-  <button type="button" class="dock-icon" id="dockTranslateBtn" title="Translate (loads external Google Translate on confirmation)" aria-label="Translate page">&#x1F310;</button>
+  <button type="button" class="dock-icon" id="dockRouteBtn" title="Route & Apparition Waves" aria-label="Route and Apparition Waves"><span>&#x1F9ED;</span><span class="dock-lbl">Waves</span></button>
+  <button type="button" class="dock-icon" id="dockWorldsBtn" title="Worlds & Map Layers (AZ, Mah, ZB)" aria-label="Worlds and Map Layers"><span>&#x1F30D;</span><span class="dock-lbl">Worlds</span></button>
+  <button type="button" class="dock-icon" id="dockSatBtn" title="Include Satellite Data & Show Satellites" aria-label="Include Satellite Data and Show Satellites"><span>&#x1F6F0;&#xFE0F;</span><span class="dock-lbl">Satellite</span></button>
+  <button type="button" class="dock-icon" id="dockOrreryBtn" title="To-Scale Chakra Orrery (Solar System, Stars, Constellations)" aria-label="To-Scale Chakra Orrery"><span>&#x1FA90;</span><span class="dock-lbl">Orrery</span></button>
+  <button type="button" class="dock-icon" id="dockEcosystemBtn" title="Ecosystem Messages & Contribute" aria-label="Ecosystem Messages and Contribute"><span>&#x1F3DB;&#xFE0F;</span><span class="dock-lbl">Ecosystem</span></button>
+  <button type="button" class="dock-icon" id="dockWorkshopBtn" title="Workshop, Comics, Toy Builder & Adults' Desk" aria-label="Open Workshop"><span>&#x1F381;</span><span class="dock-lbl">Workshop</span></button>
+  <button type="button" class="dock-icon" id="dockTranslateBtn" title="Translate (loads external Google Translate on confirmation)" aria-label="Translate page"><span>&#x1F310;</span><span class="dock-lbl">Translate</span></button>
 </nav>
+
+<!-- Slim Live Wave Pulse Pill (non-intrusive 1-line status + instant step & share) -->
+<div id="liveWavePill" class="no-print" role="status" aria-live="polite">
+  <span class="wave-pulse-dot" aria-hidden="true"></span>
+  <span id="liveWaveText">Wave #1 · Stop 1/35 Kiritimati · 197 Open Toy Factories</span>
+  <button type="button" id="pillPrevBtn" class="pill-mini-btn" aria-label="Previous stop">&#8249;</button>
+  <button type="button" id="pillNextBtn" class="pill-mini-btn" aria-label="Next stop">&#8250;</button>
+  <button type="button" id="pillShareBtn" class="pill-mini-btn gold" title="Share deep link to this stop/world">Share</button>
+  <button type="button" id="pillPostcardBtn" class="pill-mini-btn" title="Download 1200x630 offline PNG postcard">Postcard</button>
+</div>
 
 <!-- Popover 1: Route & Apparition Waves (collapsed by default) -->
 <div id="popRoute" class="icon-popover" role="dialog" aria-label="Route and Apparition Waves">
@@ -689,6 +707,7 @@ So? 100s:Billions?</pre>
 <div id="orreryHud" role="region" aria-label="Chakra Orrery controls">
   <span id="orreryDateReadout">2026-12-25 UTC | To-Scale AU</span>
   <button type="button" id="orreryScaleBtn" class="eco-btn">Switch to Log View</button>
+  <button type="button" id="orrerySkyBtn" class="eco-btn">Sky Labels: On</button>
   <button type="button" id="orreryPlayBtn" class="eco-btn">Pause</button>
   <button type="button" id="orreryBackBtn" class="eco-cta">Back to Globe</button>
 </div>
@@ -699,6 +718,9 @@ So? 100s:Billions?</pre>
     <h3 id="intentionTitle">Confirm action</h3>
     <p id="intentionBody">Proceed with this action?</p>
     <div id="intentionDisclaimer" class="intention-disclaimer">Disclaimer: Contains AI. Under adult supervision only.</div>
+    <label id="intentionRememberRow" class="intention-remember">
+      <input type="checkbox" id="intentionRememberChk"> Don't ask again for local offline panels this session
+    </label>
     <div class="intention-actions">
       <button type="button" id="intentionCancelBtn" class="btn btn-slate btn-sm">Cancel</button>
       <button type="button" id="intentionConfirmBtn" class="btn btn-gold btn-sm">Confirm &amp; Open</button>
@@ -712,6 +734,7 @@ So? 100s:Billions?</pre>
 <script src="config/stops-data.js"></script>
 <script src="js/app-config.js"></script>
 <script src="js/intention-gate.js"></script>
+<script src="js/share-card.js"></script>
 <script src="js/globe-textures.js"></script>
 <script src="js/worlds-dome.js"></script>
 <script src="js/orrery-chakra.js"></script>

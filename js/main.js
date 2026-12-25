@@ -16,6 +16,7 @@
     var satelliteApproved = false;
     var activeLayer = ZCFG.default_layer || 'satellite';
     var activeView = ZCFG.default_view || 'globe';
+    var activeWorldId = 'earth';
     var worlds = Array.isArray(ZCFG.worlds) ? ZCFG.worlds : [];
 
     var globeHost = document.getElementById('santaGlobe');
@@ -58,6 +59,7 @@
     // --- World Selection ---
     function onSelectWorld(world) {
       if (!world) return;
+      activeWorldId = world.id || 'earth';
       document.querySelectorAll('.world-pill').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-world') === world.id);
       });
@@ -110,6 +112,11 @@
       document.querySelectorAll('.stop-item').forEach(function(el, i) {
         el.classList.toggle('active', i === idx);
       });
+
+      var pillText = document.getElementById('liveWaveText');
+      if (pillText) {
+        pillText.textContent = (isPostDeliveryMode ? ('Wave #' + waveNumber + ' · ') : '') + 'Stop ' + st.idx + '/35 ' + st.name.split(',')[0] + ' (' + st.utc + ') · 197 Toy Factories';
+      }
     }
 
     function selectStop(idx, fly) {
@@ -167,6 +174,8 @@
 
       var orreryControls = document.getElementById('orreryHud');
       if (orreryControls) orreryControls.style.display = mode === 'orrery' ? 'flex' : 'none';
+      var wavePill = document.getElementById('liveWavePill');
+      if (wavePill) wavePill.style.display = mode === 'orrery' ? 'none' : 'flex';
 
       document.querySelectorAll('.view-btn').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-view') === mode);
@@ -327,6 +336,7 @@
           body: opts.body,
           disclaimer: opts.disclaimer,
           confirmLabel: opts.confirmLabel || 'Open',
+          isLocal: Boolean(opts.isLocal),
           onConfirm: function() {
             if (opts.popoverId) togglePopover(opts.popoverId, btn);
             if (opts.onConfirm) opts.onConfirm(btn);
@@ -339,12 +349,14 @@
       title: 'Open Route & Apparition Waves',
       body: 'View the 35 UTC meridian stops, slider, wave controls, and Quantum Tumtum status.',
       popoverId: 'popRoute',
+      isLocal: true,
       directIfOpen: true
     });
     bindDockIcon('dockWorldsBtn', {
       title: 'Switch World or Map Layers',
       body: 'Choose between 3D Globe (AZ Earth, Mah Moon, ZB Mars), 2D Map, and base layers. External satellite imagery is only loaded if you confirm Satellite Data.',
       popoverId: 'popWorlds',
+      isLocal: true,
       directIfOpen: true
     });
     var satDockBtn = document.getElementById('dockSatBtn');
@@ -355,18 +367,21 @@
       body: 'Launch the offline 3D Solar System Orrery powered by project-ilm/chakra with Sun, planets, Moon (Mah), stars, and constellations.',
       disclaimer: 'Disclaimer: Low-precision analytic ephemeris for education and cultural exploration, not navigation or safety-critical use.',
       confirmLabel: 'Launch Orrery',
+      isLocal: true,
       onConfirm: function() { setViewMode('orrery'); }
     });
     bindDockIcon('dockEcosystemBtn', {
       title: 'Ecosystem Messages & Contribute',
       body: 'Open Praktan Express messages, Cycle timetable, and zero-PII invitations to contribute via the Adults\' Desk.',
       popoverId: 'popEcosystem',
+      isLocal: true,
       directIfOpen: true
     });
     bindDockIcon('dockWorkshopBtn', {
       title: 'Open Workshop & Adults\' Desk',
       body: 'Open the collapsed Workshop drawer containing Route & 76 ILM languages, Kid Comics, Toy Builder (1.5 V safe DIY), and the zero-PII Adults\' Desk.',
       confirmLabel: 'Open Workshop',
+      isLocal: true,
       onConfirm: function() { openWorkshopTab('route'); }
     });
     bindDockIcon('dockTranslateBtn', {
@@ -408,6 +423,7 @@
 
     // Wire Orrery Controls
     var orrScaleBtn = document.getElementById('orreryScaleBtn');
+    var orrSkyBtn = document.getElementById('orrerySkyBtn');
     var orrPlayBtn = document.getElementById('orreryPlayBtn');
     var orrBackBtn = document.getElementById('orreryBackBtn');
     var orrScaleMode = 'true';
@@ -416,6 +432,12 @@
       if (orrery) orrery.setScaleMode(orrScaleMode);
       orrScaleBtn.textContent = orrScaleMode === 'true' ? 'Switch to Log View' : 'Switch to True AU';
     });
+    if (orrSkyBtn) orrSkyBtn.addEventListener('click', function() {
+      if (!orrery || !orrery.setSkyLabelsVisible) return;
+      var next = !orrery.isSkyLabelsVisible();
+      orrery.setSkyLabelsVisible(next);
+      orrSkyBtn.textContent = next ? 'Sky Labels: On' : 'Sky Labels: Off';
+    });
     if (orrPlayBtn) orrPlayBtn.addEventListener('click', function() {
       if (!orrery) return;
       var next = !orrery.isPlaying();
@@ -423,6 +445,33 @@
       orrPlayBtn.textContent = next ? 'Pause' : 'Play';
     });
     if (orrBackBtn) orrBackBtn.addEventListener('click', function() { setViewMode('globe'); });
+
+    // Wire Live Wave Pill Quick Controls & Viral Share / Postcard
+    function currentShareState() {
+      var st = STOPS[currentStopIdx] || STOPS[0];
+      return {
+        view: activeView,
+        world: activeWorldId,
+        stopIdx: currentStopIdx,
+        headline: 'Wave #' + waveNumber + ' · Stop ' + st.idx + '/35 ' + st.name.split(',')[0],
+        subline: '35 Zistgah Domes · 197 Open Toy Factories · AZ, Mah & ZB'
+      };
+    }
+    var pillPrev = document.getElementById('pillPrevBtn');
+    var pillNext = document.getElementById('pillNextBtn');
+    var pillShare = document.getElementById('pillShareBtn');
+    var pillPostcard = document.getElementById('pillPostcardBtn');
+    if (pillPrev) pillPrev.addEventListener('click', function() { selectStop((currentStopIdx - 1 + STOPS.length) % STOPS.length, true); });
+    if (pillNext) pillNext.addEventListener('click', function() { selectStop((currentStopIdx + 1) % STOPS.length, true); });
+    if (pillShare) pillShare.addEventListener('click', function() {
+      if (global.ZistgahShare) global.ZistgahShare.shareCurrent(currentShareState(), U);
+    });
+    if (pillPostcard) pillPostcard.addEventListener('click', function() {
+      if (global.ZistgahShare) {
+        global.ZistgahShare.downloadPostcard(currentShareState());
+        U.showToast('Downloaded 1200x630 offline PNG postcard');
+      }
+    });
 
     // Standard controls
     document.querySelectorAll('.layer-btn').forEach(function(btn) {
@@ -511,9 +560,18 @@
       });
     }
 
-    // Boot full-viewport 3D Globe (ALL boxes collapsed by default, NO external satellite fetch until user confirms!)
-    setViewMode(activeView);
+    // Boot full-viewport stage (honoring optional deep links ?view=...&world=...&stop=...)
+    var deep = global.ZistgahShare ? global.ZistgahShare.parseDeepLink() : {};
+    if (typeof deep.stopIdx === 'number') {
+      currentStopIdx = Math.max(0, Math.min(STOPS.length - 1, deep.stopIdx));
+    }
+    setViewMode(deep.view || activeView);
     syncToLiveClock();
+    if (deep.world && deep.world !== 'earth' && globe) {
+      globe.focusWorld(deep.world);
+      var wObj = worlds.filter(function(w) { return w.id === deep.world; })[0];
+      if (wObj) onSelectWorld(wObj);
+    }
   }
 
   U.loadConfig('config/santa-config.json').then(boot);

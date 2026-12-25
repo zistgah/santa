@@ -283,9 +283,26 @@
       });
     });
 
-    // Active Quantum Tumtum meridian arc + beacon
+    // Active Quantum Tumtum meridian arc + pulsing beacon glow
     var activeArcGroup = new THREE.Group();
     earthGroup.add(activeArcGroup);
+
+    var pulseSpriteMat = new THREE.SpriteMaterial({
+      map: TEX.makeGlowSpriteTexture('rgba(254,240,138,0.95)', 'rgba(56,189,248,0.45)'),
+      transparent: true,
+      depthWrite: false
+    });
+    var pulseBeacon = new THREE.Sprite(pulseSpriteMat);
+    pulseBeacon.scale.set(0.24, 0.24, 1);
+    earthGroup.add(pulseBeacon);
+
+    // Subtle meteor streaks in deep space (nodding to zistgah/dome meteors)
+    var meteorMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75 });
+    var meteorGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.9, -0.35, 0)]);
+    var meteorLine = new THREE.Line(meteorGeo, meteorMat);
+    meteorLine.position.set(-14, 7, -18);
+    scene.add(meteorLine);
+    var meteorT = 0;
 
     // --- Mah (Zistgah-e-Mahtab, Moon) & ZB (Zistgah-e-Bahram, Mars) ---
     var worldGroups = { earth: earthGroup };
@@ -423,6 +440,9 @@
         activeArcGroup.add(qn);
       });
 
+      // Position glowing Quantum Tumtum beacon at lead stop
+      pulseBeacon.position.copy(latLngToVec3(st.lat, st.lng, EARTH_R * 1.045));
+
       if (shouldFly && activeWorldId === 'earth') {
         var vec = latLngToVec3(st.lat, st.lng, 1).normalize();
         desiredCenter.set(0, 0, 0);
@@ -526,9 +546,40 @@
 
     var rafId = null;
     var active = true;
+    var userInteracted = false;
+    var clockT = 0;
+
+    renderer.domElement.addEventListener('pointerdown', function() { userInteracted = true; });
+
     function animate() {
       if (!active) return;
       rafId = global.requestAnimationFrame(animate);
+      clockT += 0.016;
+
+      // Gentle living drift until user grabs the globe
+      if (!userInteracted && activeWorldId === 'earth' && !isDragging) {
+        desiredYaw += 0.00075;
+      }
+
+      // Breathing pulse on active Quantum Tumtum beacon
+      var pulseScale = 0.20 + Math.sin(clockT * 3.6) * 0.055;
+      pulseBeacon.scale.set(pulseScale, pulseScale, 1);
+
+      // Subtle periodic shooting star across background sky
+      meteorT += 0.012;
+      if (meteorT > 4.5) {
+        meteorT = 0;
+        meteorLine.position.set(-12 + Math.random() * 14, 4 + Math.random() * 8, -16 - Math.random() * 10);
+      }
+      if (meteorT < 0.75) {
+        meteorLine.visible = true;
+        meteorLine.position.x += 0.24;
+        meteorLine.position.y -= 0.095;
+        meteorMat.opacity = Math.sin((meteorT / 0.75) * Math.PI) * 0.8;
+      } else {
+        meteorLine.visible = false;
+      }
+
       if (satellitesVisible && orbitingSats.length) {
         orbitingSats.forEach(function(s) {
           s.angle += s.speed * 0.012;

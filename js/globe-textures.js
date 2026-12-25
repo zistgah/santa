@@ -23,27 +23,35 @@
 
     var palettes = {
       street: {
-        seaTop: '#0b4a7a', seaMid: '#0c3b66', seaBot: '#092b4c',
-        land: '#2f6f44', stroke: '#93c5fd', grid: 'rgba(148,163,184,0.16)', lights: false
+        seaTop: '#0e4f82', seaMid: '#09355c', seaBot: '#06223d',
+        landTop: '#3e8e57', landBot: '#245c38', stroke: '#bae6fd',
+        grid: 'rgba(186,230,253,0.12)', polar: 'rgba(241,245,249,0.52)', lights: false
       },
       satellite: {
-        seaTop: '#072242', seaMid: '#071b33', seaBot: '#041122',
-        land: '#355c3b', stroke: '#60a5fa', grid: 'rgba(148,163,184,0.10)', lights: false
+        seaTop: '#0a2d52', seaMid: '#071f3b', seaBot: '#041224',
+        landTop: '#426e45', landBot: '#294a30', stroke: '#7dd3fc',
+        grid: 'rgba(148,163,184,0.09)', polar: 'rgba(241,245,249,0.45)', lights: false
       },
       dark: {
-        seaTop: '#020617', seaMid: '#040b1d', seaBot: '#020617',
-        land: '#1e293b', stroke: '#38bdf8', grid: 'rgba(56,189,248,0.13)', lights: true
+        seaTop: '#020617', seaMid: '#050d24', seaBot: '#020617',
+        landTop: '#1e293b', landBot: '#0f172a', stroke: '#38bdf8',
+        grid: 'rgba(56,189,248,0.12)', polar: 'rgba(148,163,184,0.22)', lights: true
       }
     };
     var pal = palettes[mode] || palettes.street;
 
-    // Ocean gradient
+    // Bathymetric ocean gradient
     var grad = ctx.createLinearGradient(0, 0, 0, c.height);
     grad.addColorStop(0, pal.seaTop);
     grad.addColorStop(0.5, pal.seaMid);
     grad.addColorStop(1, pal.seaBot);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, c.width, c.height);
+
+    // Soft polar ice glow bands
+    ctx.fillStyle = pal.polar;
+    ctx.fillRect(0, 0, c.width, 28);
+    ctx.fillRect(0, c.height - 32, c.width, 32);
 
     // Subtle lat/lng graticule
     ctx.strokeStyle = pal.grid;
@@ -58,9 +66,13 @@
     // Draw real coastlines from project-ilm/chakra COAST (133 polygons, lon*10, lat*10)
     var CH = getChakra();
     var coast = CH && Array.isArray(CH.COAST) ? CH.COAST : null;
-    ctx.fillStyle = pal.land;
+    var landGrad = ctx.createLinearGradient(0, 0, 0, c.height);
+    landGrad.addColorStop(0, pal.landTop);
+    landGrad.addColorStop(0.5, pal.landBot);
+    landGrad.addColorStop(1, pal.landTop);
+    ctx.fillStyle = landGrad;
     ctx.strokeStyle = pal.stroke;
-    ctx.lineWidth = mode === 'dark' ? 1.4 : 1.1;
+    ctx.lineWidth = mode === 'dark' ? 1.5 : 1.15;
 
     if (coast) {
       coast.forEach(function(poly) {
@@ -223,10 +235,30 @@
     return tex;
   }
 
+  /**
+   * Procedural radial glow sprite texture (for Sun corona & Quantum Tumtum halo, zero external images).
+   */
+  function makeGlowSpriteTexture(innerColor, midColor) {
+    var c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    var ctx = c.getContext('2d');
+    var g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, innerColor || 'rgba(254,240,138,1)');
+    g.addColorStop(0.35, midColor || 'rgba(245,158,11,0.55)');
+    g.addColorStop(1, 'rgba(245,158,11,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   global.ZistgahGlobeTextures = {
     getChakra: getChakra,
     makeOfflineEarthTexture: makeOfflineEarthTexture,
     loadEsriSatelliteTexture: loadEsriSatelliteTexture,
-    makePlanetTexture: makePlanetTexture
+    makePlanetTexture: makePlanetTexture,
+    makeGlowSpriteTexture: makeGlowSpriteTexture
   };
 })(window);
