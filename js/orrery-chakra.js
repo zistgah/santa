@@ -58,16 +58,116 @@
     return au <= 0 ? 0 : Math.log2(1 + au * 2.4) * 2.3;
   }
 
+  function createCanvas2DOrrery(container, CHAKRA, options) {
+    var canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width:100%;height:100%;display:block;';
+    container.innerHTML = '';
+    container.appendChild(canvas);
+    var ctx = canvas.getContext('2d');
+    var scaleMode = options.scaleMode || 'true';
+    var simDaysOffset = 0;
+    var simPlaying = true;
+    var daysPerSec = options.daysPerSec || 12;
+    var lastTime = performance.now();
+    var active = true;
+    var rafId = null;
+
+    function resize() {
+      canvas.width = Math.max(300, container.clientWidth || global.innerWidth || 800);
+      canvas.height = Math.max(240, container.clientHeight || global.innerHeight || 500);
+    }
+    resize();
+    global.addEventListener('resize', resize);
+
+    function draw(now) {
+      if (!active) return;
+      rafId = global.requestAnimationFrame(draw);
+      var dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      if (simPlaying) simDaysOffset += dt * daysPerSec;
+
+      var simDate = new Date(Date.now() + simDaysOffset * 86400000);
+      var dNo = dateToDayNo(CHAKRA, simDate);
+      var dateEl = document.getElementById('orreryDateReadout');
+      if (dateEl) dateEl.textContent = simDate.toISOString().slice(0, 10) + ' UTC | ' + (scaleMode === 'true' ? 'To-Scale AU (2D)' : 'Log View (2D)');
+
+      var w = canvas.width, h = canvas.height;
+      var cx = w / 2, cy = h / 2;
+      var maxR = Math.min(w, h) * 0.44;
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      // Stars from CHAKRA.STARS
+      (CHAKRA.STARS || []).forEach(function(st) {
+        var sx = ((st[0] % 360) / 360) * w;
+        var sy = ((90 - st[1]) / 180) * h;
+        ctx.fillStyle = 'rgba(226,232,240,0.75)';
+        ctx.fillRect(sx, sy, 2, 2);
+      });
+
+      var maxAU = scaleMode === 'true' ? 31 : Math.log2(1 + 31 * 2.4);
+      var toPx = function(au) {
+        var v = scaleMode === 'true' ? au : (au <= 0 ? 0 : Math.log2(1 + au * 2.4));
+        return (v / maxAU) * maxR;
+      };
+
+      // Orbits & planets
+      PLANETS.forEach(function(p) {
+        if (p.a > 0) {
+          ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, toPx(p.a), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        var px = cx, py = cy;
+        if (p.id === 'Earth') {
+          var su = CHAKRA.sunLon(dNo);
+          var r = toPx(Math.hypot(su.xs, su.ys));
+          var a = Math.atan2(-su.ys, -su.xs);
+          px = cx + r * Math.cos(a); py = cy - r * Math.sin(a);
+        } else if (p.id !== 'Sun') {
+          var el = CHAKRA.ELEM[p.id](dNo);
+          var he = CHAKRA.helio(el);
+          var hr = Math.hypot(he.xh, he.yh);
+          var sr = toPx(hr);
+          var ang = Math.atan2(he.yh, he.xh);
+          px = cx + sr * Math.cos(ang); py = cy - sr * Math.sin(ang);
+        }
+        ctx.fillStyle = '#' + p.color.toString(16).padStart(6, '0');
+        ctx.beginPath();
+        ctx.arc(px, py, p.id === 'Sun' ? 8 : 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '11px system-ui,sans-serif';
+        ctx.fillText(p.label, px + 7, py + 3);
+      });
+    }
+    rafId = global.requestAnimationFrame(draw);
+
+    return {
+      setScaleMode: function(m) { scaleMode = m === 'log' ? 'log' : 'true'; },
+      setPlaying: function(p) { simPlaying = Boolean(p); },
+      isPlaying: function() { return simPlaying; },
+      resetEpoch: function() { simDaysOffset = 0; },
+      resize: resize,
+      destroy: function() { active = false; if (rafId) global.cancelAnimationFrame(rafId); global.removeEventListener('resize', resize); }
+    };
+  }
+
   function createOrrery(container, options) {
     options = options || {};
-    var CHAKRA = global.CHAKRA;
-    if (!container || typeof global.THREE === 'undefined' || !CHAKRA) return null;
+    var CHAKRA = global.Chakra || global.CHAKRA;
+    if (!container || !CHAKRA) return null;
+
+    if (typeof global.THREE === 'undefined') {
+      return createCanvas2DOrrery(container, CHAKRA, options);
+    }
 
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch (e) {
-      return null;
+      return createCanvas2DOrrery(container, CHAKRA, options);
     }
     var width = container.clientWidth || 800;
     var height = container.clientHeight || 500;

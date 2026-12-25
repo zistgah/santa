@@ -92,176 +92,9 @@
     obj.quaternion.setFromUnitVectors(up, normal);
   }
 
-  /**
-   * Build procedural fallback texture for instant frame-0 Earth rendering while Esri tiles stream in.
-   */
-  function makeProceduralEarthTexture(mode) {
-    var c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 512;
-    var ctx = c.getContext('2d');
-    var sea = mode === 'dark' ? '#040b1a' : (mode === 'street' ? '#0b4a7a' : '#0b2f59');
-    var land = mode === 'dark' ? '#1e293b' : (mode === 'street' ? '#2e6b3f' : '#3a5f3b');
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, 0, c.width, c.height);
-    // Subtle lat/lng graticule
-    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
-    ctx.lineWidth = 1;
-    for (var x = 0; x <= 1024; x += 1024 / 24) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-    }
-    for (var y = 0; y <= 512; y += 512 / 12) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
-    }
-    // Stylized offline landmass silhouettes
-    ctx.fillStyle = land;
-    var blobs = [
-      [170, 125, 110, 58], [285, 295, 58, 92], [510, 122, 68, 42],
-      [535, 255, 78, 95], [730, 145, 155, 75], [855, 345, 62, 42], [355, 68, 48, 30]
-    ];
-    blobs.forEach(function(b) {
-      ctx.beginPath();
-      ctx.ellipse(b[0], b[1], b[2], b[3], 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    var tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  /**
-   * Fetch z=2 Esri World Imagery (or OSM/Carto) tiles and reproject Web Mercator -> Equirectangular
-   * so every dome aligns accurately with its true continent on the 3D sphere.
-   */
-  function buildTileEquirectangularTexture(mode, onReady) {
-    var z = 2;
-    var n = 4; // 4x4 tiles at z=2
-    var tileSize = 256;
-    var outW = 1024;
-    var outH = 512;
-
-    var urlFor = function(tx, ty) {
-      if (mode === 'street') {
-        return 'https://a.basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + tx + '/' + ty + '.png';
-      }
-      if (mode === 'dark') {
-        return 'https://a.basemaps.cartocdn.com/dark_all/' + z + '/' + tx + '/' + ty + '.png';
-      }
-      // Default: Esri World Imagery (Satellite Earth)
-      return 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/' + z + '/' + ty + '/' + tx;
-    };
-
-    var mercCanvas = document.createElement('canvas');
-    mercCanvas.width = n * tileSize;
-    mercCanvas.height = n * tileSize;
-    var mCtx = mercCanvas.getContext('2d');
-
-    var loaded = 0;
-    var failed = 0;
-    var total = n * n;
-
-    function finalize() {
-      if (failed >= total) return;
-      try {
-        var eqCanvas = document.createElement('canvas');
-        eqCanvas.width = outW;
-        eqCanvas.height = outH;
-        var eCtx = eqCanvas.getContext('2d');
-        var srcData = mCtx.getImageData(0, 0, mercCanvas.width, mercCanvas.height);
-        var dstData = eCtx.createImageData(outW, outH);
-        var maxLat = 85.05112878 * DEG;
-
-        for (var y = 0; y < outH; y++) {
-          var lat = (Math.PI / 2) - (y / (outH - 1)) * Math.PI;
-          var clamped = Math.max(-maxLat, Math.min(maxLat, lat));
-          var mercY = (1 - Math.log(Math.tan(clamped) + 1 / Math.cos(clamped)) / Math.PI) / 2;
-          var sy = Math.min(mercCanvas.height - 1, Math.max(0, Math.floor(mercY * (mercCanvas.height - 1))));
-          for (var x = 0; x < outW; x++) {
-            var sx = x; // both width=1024
-            var si = (sy * mercCanvas.width + sx) * 4;
-            var di = (y * outW + x) * 4;
-            dstData.data[di] = srcData.data[si];
-            dstData.data[di + 1] = srcData.data[si + 1];
-            dstData.data[di + 2] = srcData.data[si + 2];
-            dstData.data[di + 3] = 255;
-          }
-        }
-        eCtx.putImageData(dstData, 0, 0);
-        var tex = new THREE.CanvasTexture(eqCanvas);
-        tex.needsUpdate = true;
-        onReady(tex);
-      } catch (e) {
-        // Ignore CORS taint errors gracefully; fallback stays active
-      }
-    }
-
-    for (var tx = 0; tx < n; tx++) {
-      for (var ty = 0; ty < n; ty++) {
-        (function(ix, iy) {
-          var img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = function() {
-            mCtx.drawImage(img, ix * tileSize, iy * tileSize, tileSize, tileSize);
-            loaded++;
-            if (loaded + failed === total) finalize();
-          };
-          img.onerror = function() {
-            failed++;
-            if (loaded + failed === total) finalize();
-          };
-          img.src = urlFor(ix, iy);
-        })(tx, ty);
-      }
-    }
-  }
-
-  /**
-   * Procedural cratered surface texture for Mah (Moon) or iron-oxide texture for ZB (Mars).
-   */
-  function makePlanetTexture(kind) {
-    var c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 256;
-    var ctx = c.getContext('2d');
-    if (kind === 'moon') {
-      ctx.fillStyle = '#9ca3af';
-      ctx.fillRect(0, 0, 512, 256);
-      // Lunar maria & craters
-      for (var i = 0; i < 65; i++) {
-        var cx = (Math.sin(i * 12.9898) * 0.5 + 0.5) * 512;
-        var cy = (Math.cos(i * 78.233) * 0.5 + 0.5) * 256;
-        var cr = 4 + (i % 18);
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(71,85,105,0.45)' : 'rgba(226,232,240,0.28)';
-        ctx.beginPath();
-        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Subtle south-pole highlight (Shackleton)
-      ctx.fillStyle = 'rgba(241,245,249,0.5)';
-      ctx.fillRect(0, 234, 512, 22);
-    } else {
-      ctx.fillStyle = '#b45309';
-      ctx.fillRect(0, 0, 512, 256);
-      for (var j = 0; j < 55; j++) {
-        var mx = (Math.sin(j * 41.3) * 0.5 + 0.5) * 512;
-        var my = (Math.cos(j * 17.7) * 0.5 + 0.5) * 256;
-        ctx.fillStyle = j % 2 === 0 ? 'rgba(124,45,18,0.48)' : 'rgba(251,146,60,0.26)';
-        ctx.beginPath();
-        ctx.ellipse(mx, my, 14 + (j % 28), 7 + (j % 16), 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Polar ice caps
-      ctx.fillStyle = 'rgba(255,237,213,0.7)';
-      ctx.fillRect(0, 0, 512, 12);
-      ctx.fillRect(0, 244, 512, 12);
-    }
-    var tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
-  }
-
   function createGlobe(container, options) {
-    if (!container || typeof global.THREE === 'undefined') return null;
+    if (!container || typeof global.THREE === 'undefined' || !global.ZistgahGlobeTextures) return null;
+    var TEX = global.ZistgahGlobeTextures;
 
     var stops = options.stops || [];
     var worlds = options.worlds || [];
@@ -312,7 +145,7 @@
     scene.add(earthGroup);
 
     var earthMat = new THREE.MeshPhongMaterial({
-      map: makeProceduralEarthTexture(defaultLayer),
+      map: TEX.makeOfflineEarthTexture(defaultLayer, stops),
       specular: new THREE.Color(0x1e3a8a),
       shininess: 14
     });
@@ -367,16 +200,24 @@
     }
 
     function setLayer(mode, allowExternalFetch) {
-      if (texCache[mode]) {
+      // Offline Globe ('street') and Night Globe ('dark') are 100% offline from Chakra.COAST (zero API keys, zero network!)
+      if (mode === 'street' || mode === 'dark') {
+        if (!texCache[mode]) texCache[mode] = TEX.makeOfflineEarthTexture(mode, stops);
         earthMat.map = texCache[mode];
         earthMat.needsUpdate = true;
         return;
       }
-      earthMat.map = makeProceduralEarthTexture(mode);
+      // Satellite mode: only fetch Esri World Imagery after user confirms Satellite Data
+      if (texCache.satellite) {
+        earthMat.map = texCache.satellite;
+        earthMat.needsUpdate = true;
+        return;
+      }
+      earthMat.map = TEX.makeOfflineEarthTexture('satellite', stops);
       earthMat.needsUpdate = true;
       if (allowExternalFetch || satelliteTilesEnabled) {
-        buildTileEquirectangularTexture(mode, function(tex) {
-          texCache[mode] = tex;
+        TEX.loadEsriSatelliteTexture(function(tex) {
+          texCache.satellite = tex;
           earthMat.map = tex;
           earthMat.needsUpdate = true;
         });
@@ -473,7 +314,7 @@
 
       // Planet body
       var bodyMat = new THREE.MeshPhongMaterial({
-        map: makePlanetTexture(w.id === 'moon' ? 'moon' : 'mars'),
+        map: TEX.makePlanetTexture(w.id === 'moon' ? 'moon' : 'mars'),
         shininess: w.id === 'moon' ? 5 : 8
       });
       var body = new THREE.Mesh(new THREE.SphereGeometry(wr, 40, 28), bodyMat);

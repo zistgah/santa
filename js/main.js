@@ -33,45 +33,10 @@
 
     var isPostDeliveryMode = isDeliveryDone();
 
-    // --- Intention Gate Modal (always confirms user's intention before opening bars or pulling external imagery) ---
-    var modalEl = document.getElementById('intentionModal');
-    var modalTitle = document.getElementById('intentionTitle');
-    var modalBody = document.getElementById('intentionBody');
-    var modalDisclaimer = document.getElementById('intentionDisclaimer');
-    var modalConfirm = document.getElementById('intentionConfirmBtn');
-    var modalCancel = document.getElementById('intentionCancelBtn');
-    var pendingAction = null;
-
-    function askIntention(opts) {
-      if (!modalEl || !modalTitle || !modalBody || !modalConfirm) {
-        if (opts && opts.onConfirm) opts.onConfirm();
-        return;
-      }
-      modalTitle.textContent = opts.title || 'Confirm action';
-      modalBody.textContent = opts.body || 'Proceed with this action?';
-      modalDisclaimer.textContent = opts.disclaimer || 'Disclaimer: Contains AI. Under adult supervision only.';
-      modalConfirm.textContent = opts.confirmLabel || 'Confirm & Open';
-      pendingAction = opts.onConfirm || null;
-      modalEl.classList.add('open');
-      modalEl.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeIntention() {
-      if (!modalEl) return;
-      modalEl.classList.remove('open');
-      modalEl.setAttribute('aria-hidden', 'true');
-      pendingAction = null;
-    }
-
-    if (modalCancel) modalCancel.addEventListener('click', closeIntention);
-    if (modalConfirm) modalConfirm.addEventListener('click', function() {
-      var fn = pendingAction;
-      closeIntention();
-      if (fn) fn();
-    });
-    if (modalEl) modalEl.addEventListener('click', function(e) {
-      if (e.target === modalEl) closeIntention();
-    });
+    // --- Reusable Intention Gate Modal ---
+    var gate = global.ZistgahIntentionGate ? global.ZistgahIntentionGate.create() : { ask: function(o) { if (o && o.onConfirm) o.onConfirm(); }, close: function() {} };
+    var askIntention = gate.ask;
+    var closeIntention = gate.close;
 
     // --- Folded Popover Controller (all closed by default) ---
     function closeAllPopovers() {
@@ -159,6 +124,11 @@
 
     // --- View Switcher: 3D Globe (default) | 2D Map | Chakra Orrery ---
     function setViewMode(mode) {
+      // Reveal target host BEFORE initializing WebGL/Leaflet so clientWidth/clientHeight are non-zero
+      if (globeHost) globeHost.style.display = mode === 'globe' ? 'block' : 'none';
+      if (mapHost) mapHost.style.display = mode === 'map2d' ? 'block' : 'none';
+      if (orreryHost) orreryHost.style.display = mode === 'orrery' ? 'block' : 'none';
+
       if (mode === 'globe' && !globe) {
         globe = global.ZistgahWorldsGlobe && global.ZistgahWorldsGlobe.create(globeHost, {
           stops: STOPS,
@@ -170,7 +140,9 @@
         });
         if (!globe) {
           mode = 'map2d';
-          U.showToast('WebGL unavailable; switched to 2D Map');
+          if (globeHost) globeHost.style.display = 'none';
+          if (mapHost) mapHost.style.display = 'block';
+          U.showToast('Switched to 2D Map');
         }
       }
       if (mode === 'map2d' && !map2d) {
@@ -186,15 +158,12 @@
           scaleMode: 'true'
         });
         if (!orrery) {
-          U.showToast('Orrery unavailable (WebGL or CHAKRA missing)');
+          U.showToast('Could not start Orrery');
           return;
         }
       }
 
       activeView = mode;
-      if (globeHost) globeHost.style.display = mode === 'globe' ? 'block' : 'none';
-      if (mapHost) mapHost.style.display = mode === 'map2d' ? 'block' : 'none';
-      if (orreryHost) orreryHost.style.display = mode === 'orrery' ? 'block' : 'none';
 
       var orreryControls = document.getElementById('orreryHud');
       if (orreryControls) orreryControls.style.display = mode === 'orrery' ? 'flex' : 'none';

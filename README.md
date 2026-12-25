@@ -2,7 +2,7 @@
 
 Live global **3D Satellite Earth Globe** with **`zistgah/dome`** geodesic habitats at every stop (35 meridians, 197 Open Toy Factories), **Mah (`Zistgah-e-Mahtab`, Moon)**, and **ZB (`Zistgah-e-Bahram`, Mars)** (Project ILM 76).
 
-- **Current version:** `2026.12.25-v5.0` (full-viewport Globe/Map/Orrery stage, all boxes collapsed by default, exact 1-line AI disclaimer, edge icon dock with intention gates, on-demand Satellite Data & illustrative orbital satellites, to-scale Solar System Orrery reusing `project-ilm/chakra`)
+- **Current version:** `2026.12.25-v5.1` (full-viewport Globe/Map/Orrery stage, all boxes collapsed by default, exact 1-line AI disclaimer, edge icon dock with reusable intention gates, offline/night globes rendered from `project-ilm/chakra` COAST with zero API keys, on-demand Esri Satellite Data & orbital satellites, to-scale Solar System Orrery with 2D fallback)
 - **Initial canonical build:** `Zistgah_Santa_Tracker_FINAL_v3.0_index.html` (`164162` bytes, SHA-256 `92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54`)
 - **Live URL:** https://zistgah.org/santa/
 - **First archive:** [Zistgah Live Santa Tracker Map & Open Toy Factory | Project ILM 76](https://archive.is/mGcIT)
@@ -23,9 +23,11 @@ Live global **3D Satellite Earth Globe** with **`zistgah/dome`** geodesic habita
 - `config/stops-data.js` - `ZISTGAH_STOPS` (35 meridians, 197 cities) and `ZISTGAH_ILM76` (76 languages)
 - `css/styles.css` - organized styles (globe, tri-world pins, HUD, ticker, workshop, mobile)
 - `js/app-config.js` - reusable `ZistgahUtils` (config loader, escaping, toast, clipboard, clock)
-- `vendor/chakra-core.js` - reused offline ephemeris, stars, and astronomy core from [project-ilm/chakra](https://github.com/project-ilm/chakra) (GPL-3.0-or-later)
-- `js/orrery-chakra.js` - reusable 3D To-Scale Solar System Orrery powered by `CHAKRA` (Sun, planets, Moon/Mah, stars, constellations, True AU vs Log view)
-- `js/worlds-dome.js` - reusable Three.js 3D Globe + `createZistgahDome` + Mah/ZB + on-demand Esri Satellite Data & orbital satellites
+- `vendor/chakra-core.js` - reused offline ephemeris, stars, and coastlines (`Chakra.COAST`) from [project-ilm/chakra](https://github.com/project-ilm/chakra) (GPL-3.0-or-later)
+- `js/intention-gate.js` - reusable Intention & Disclaimer confirmation modal controller
+- `js/globe-textures.js` - reusable offline/night Earth (`Chakra.COAST`), Mah/ZB planets, and on-demand Esri Satellite tile reprojection
+- `js/orrery-chakra.js` - reusable 3D To-Scale Solar System Orrery (plus 2D Canvas fallback) powered by `window.Chakra`
+- `js/worlds-dome.js` - reusable Three.js 3D Globe + `createZistgahDome` + Mah/ZB + on-demand Satellite Data & orbital satellites
 - `js/map-2d.js` - reusable Leaflet 2D map adapter (Satellite Earth default, domes at every stop)
 - `js/quantum-waves.js` - reusable Quantum Tumtum superposition & Praktan Express LCE engine
 - `js/ecosystem-ticker.js` - reusable rotating ecosystem messages & contribution invitation ticker
