@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Story, text, poster artwork and marks: (c) 2026 Abhishek Choudhary, AyeAI. All rights reserved. */
-/* Main orchestrator: wires config, 3D Satellite Earth Globe (AZ / Mah / ZB + zistgah/dome), 2D Map, Waves, Ticker & Workshop */
+/* Main orchestrator (v5.0): full-viewport stage, all panels collapsed by default, icon dock with intention gates, on-demand Satellite Data + Satellites, Chakra Orrery */
 (function(global) {
   'use strict';
 
@@ -13,9 +13,17 @@
     var waveNumber = 1;
     var flightTimer = null;
     var quantumMeridianEnabled = true;
+    var satelliteApproved = false;
     var activeLayer = ZCFG.default_layer || 'satellite';
     var activeView = ZCFG.default_view || 'globe';
     var worlds = Array.isArray(ZCFG.worlds) ? ZCFG.worlds : [];
+
+    var globeHost = document.getElementById('santaGlobe');
+    var mapHost = document.getElementById('santaMap');
+    var orreryHost = document.getElementById('santaOrrery');
+    var globe = null;
+    var map2d = null;
+    var orrery = null;
 
     function isDeliveryDone() {
       if (ZCFG && ZCFG.delivery_completed === true) return true;
@@ -25,12 +33,64 @@
 
     var isPostDeliveryMode = isDeliveryDone();
 
-    // --- Initialize 3D Globe (default: Satellite Earth + zistgah/dome + Mah + ZB) ---
-    var globeHost = document.getElementById('santaGlobe');
-    var mapHost = document.getElementById('santaMap');
-    var globe = null;
-    var map2d = null;
+    // --- Intention Gate Modal (always confirms user's intention before opening bars or pulling external imagery) ---
+    var modalEl = document.getElementById('intentionModal');
+    var modalTitle = document.getElementById('intentionTitle');
+    var modalBody = document.getElementById('intentionBody');
+    var modalDisclaimer = document.getElementById('intentionDisclaimer');
+    var modalConfirm = document.getElementById('intentionConfirmBtn');
+    var modalCancel = document.getElementById('intentionCancelBtn');
+    var pendingAction = null;
 
+    function askIntention(opts) {
+      if (!modalEl || !modalTitle || !modalBody || !modalConfirm) {
+        if (opts && opts.onConfirm) opts.onConfirm();
+        return;
+      }
+      modalTitle.textContent = opts.title || 'Confirm action';
+      modalBody.textContent = opts.body || 'Proceed with this action?';
+      modalDisclaimer.textContent = opts.disclaimer || 'Disclaimer: Contains AI. Under adult supervision only.';
+      modalConfirm.textContent = opts.confirmLabel || 'Confirm & Open';
+      pendingAction = opts.onConfirm || null;
+      modalEl.classList.add('open');
+      modalEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeIntention() {
+      if (!modalEl) return;
+      modalEl.classList.remove('open');
+      modalEl.setAttribute('aria-hidden', 'true');
+      pendingAction = null;
+    }
+
+    if (modalCancel) modalCancel.addEventListener('click', closeIntention);
+    if (modalConfirm) modalConfirm.addEventListener('click', function() {
+      var fn = pendingAction;
+      closeIntention();
+      if (fn) fn();
+    });
+    if (modalEl) modalEl.addEventListener('click', function(e) {
+      if (e.target === modalEl) closeIntention();
+    });
+
+    // --- Folded Popover Controller (all closed by default) ---
+    function closeAllPopovers() {
+      document.querySelectorAll('.icon-popover.open').forEach(function(el) { el.classList.remove('open'); });
+      document.querySelectorAll('.dock-icon.active').forEach(function(el) { el.classList.remove('active'); });
+    }
+
+    function togglePopover(popoverId, iconBtn) {
+      var pop = document.getElementById(popoverId);
+      if (!pop) return;
+      var wasOpen = pop.classList.contains('open');
+      closeAllPopovers();
+      if (!wasOpen) {
+        pop.classList.add('open');
+        if (iconBtn) iconBtn.classList.add('active');
+      }
+    }
+
+    // --- World Selection ---
     function onSelectWorld(world) {
       if (!world) return;
       document.querySelectorAll('.world-pill').forEach(function(b) {
@@ -43,6 +103,7 @@
       U.showToast('Focused on ' + world.label + ' (' + world.gravity + 'g)');
     }
 
+    // --- HUD Stop Update ---
     function updateHudForStop(idx) {
       var st = STOPS[idx];
       if (!st) return;
@@ -53,14 +114,13 @@
       var titleEl = document.getElementById('hudStopTitle');
       var metaEl = document.getElementById('hudStopMeta');
       if (titleEl) {
-        titleEl.textContent = (isPostDeliveryMode ? ('Apparition Wave #' + waveNumber + ' | ') : '') + 'Stop ' + st.idx + '/35: ' + st.name + ' (' + st.utc + ')';
+        titleEl.textContent = (isPostDeliveryMode ? ('Wave #' + waveNumber + ' | ') : '') + 'Stop ' + st.idx + '/35: ' + st.name + ' (' + st.utc + ')';
       }
       if (metaEl) {
         metaEl.textContent = isPostDeliveryMode
           ? ('Delivery completed | 35 Zistgah Domes | ' + cityNames)
           : (st.iso.replace('T', ' ').replace('Z', ' UTC') + ' | ' + cityNames + ' | ' + st.note);
       }
-
       var slider = document.getElementById('routeSlider');
       if (slider) slider.value = String(idx);
       var gmaps = document.getElementById('gmapsLink');
@@ -70,16 +130,16 @@
       var fCountEl = document.getElementById('hudFactoriesCount');
       if (qCountEl) {
         qCountEl.textContent = quantumMeridianEnabled
-          ? ('\uD83D\uDEFA Quantum Tumtum: ' + pList.length + ' places on ' + st.utc + ' at once')
-          : ('\uD83D\uDEFA Single-point focus: ' + st.name);
+          ? ('Quantum Tumtum: ' + pList.length + ' places on ' + st.utc + ' at once')
+          : ('Single-point focus: ' + st.name);
       }
       if (fCountEl) {
         var totalFactories = 0;
         var cap = isPostDeliveryMode ? STOPS.length : idx;
         for (var k = 0; k < cap; k++) totalFactories += (STOPS[k].places || [1]).length;
         fCountEl.textContent = isPostDeliveryMode
-          ? ('\uD83C\uDFED ' + totalFactories + ' Open Toy Factories · 35 Domes (Wave #' + waveNumber + ')')
-          : ('\uD83C\uDFED ' + totalFactories + ' Open Toy Factories left behind');
+          ? (totalFactories + ' Open Toy Factories · 35 Domes (Wave #' + waveNumber + ')')
+          : (totalFactories + ' Open Toy Factories left behind');
       }
 
       document.querySelectorAll('.stop-item').forEach(function(el, i) {
@@ -97,35 +157,47 @@
       }
     }
 
+    // --- View Switcher: 3D Globe (default) | 2D Map | Chakra Orrery ---
     function setViewMode(mode) {
       if (mode === 'globe' && !globe) {
         globe = global.ZistgahWorldsGlobe && global.ZistgahWorldsGlobe.create(globeHost, {
           stops: STOPS,
           worlds: worlds,
           defaultLayer: activeLayer,
+          autoLoadSatellite: satelliteApproved,
           onSelectStop: function(i) { selectStop(i, true); },
           onSelectWorld: onSelectWorld
         });
         if (!globe) {
           mode = 'map2d';
-          U.showToast('WebGL unavailable; switched to 2D Satellite Map');
+          U.showToast('WebGL unavailable; switched to 2D Map');
         }
       }
       if (mode === 'map2d' && !map2d) {
         map2d = global.ZistgahMap2D && global.ZistgahMap2D.create('santaMap', {
           stops: STOPS,
-          defaultLayer: activeLayer,
+          defaultLayer: satelliteApproved ? 'satellite' : 'street',
           isDeliveryDone: isDeliveryDone,
           onSelectStop: function(i, f) { selectStop(i, f); }
         });
+      }
+      if (mode === 'orrery' && !orrery) {
+        orrery = global.ZistgahChakraOrrery && global.ZistgahChakraOrrery.create(orreryHost, {
+          scaleMode: 'true'
+        });
+        if (!orrery) {
+          U.showToast('Orrery unavailable (WebGL or CHAKRA missing)');
+          return;
+        }
       }
 
       activeView = mode;
       if (globeHost) globeHost.style.display = mode === 'globe' ? 'block' : 'none';
       if (mapHost) mapHost.style.display = mode === 'map2d' ? 'block' : 'none';
+      if (orreryHost) orreryHost.style.display = mode === 'orrery' ? 'block' : 'none';
 
-      var worldDock = document.getElementById('globeWorldDock');
-      if (worldDock) worldDock.style.display = mode === 'globe' ? 'flex' : 'none';
+      var orreryControls = document.getElementById('orreryHud');
+      if (orreryControls) orreryControls.style.display = mode === 'orrery' ? 'flex' : 'none';
 
       document.querySelectorAll('.view-btn').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-view') === mode);
@@ -137,10 +209,40 @@
       } else if (mode === 'map2d' && map2d) {
         map2d.invalidateSize();
         map2d.focusStop(currentStopIdx, false, waveNumber);
+      } else if (mode === 'orrery' && orrery) {
+        orrery.resize();
       }
     }
 
+    // --- Satellite Data & Orbital Satellites (EXPLICIT INTENTION REQUIRED!) ---
+    function requestSatelliteData() {
+      if (satelliteApproved) {
+        if (globe) globe.setSatellitesVisible(true);
+        U.showToast('Satellite imagery & orbital satellites active');
+        return;
+      }
+      askIntention({
+        title: 'Include Satellite Data & Show Satellites',
+        body: 'This will fetch external Satellite Earth imagery tiles (Esri World Imagery) and overlay animated illustrative satellite orbits (ISS, Weather/Met, Earth-Obs, GNSS). No personal data is sent.',
+        disclaimer: 'Disclaimer: Contains AI. Under adult supervision only. Satellite imagery is fetched from Esri World Imagery; plotted satellite orbits are illustrative educational models, not real-time tracking.',
+        confirmLabel: 'Confirm & Load Satellite Data',
+        onConfirm: function() {
+          satelliteApproved = true;
+          activeLayer = 'satellite';
+          if (globe) globe.enableSatelliteData();
+          if (map2d) map2d.setLayer('satellite');
+          var satBtn = document.getElementById('dockSatBtn');
+          if (satBtn) satBtn.classList.add('enabled');
+          U.showToast('Satellite Earth imagery & orbital satellites enabled');
+        }
+      });
+    }
+
     function setLayer(key) {
+      if (key === 'satellite' && !satelliteApproved) {
+        requestSatelliteData();
+        return;
+      }
       activeLayer = key;
       if (globe) globe.setLayer(key);
       if (map2d) map2d.setLayer(key);
@@ -149,6 +251,7 @@
       });
     }
 
+    // --- Continuous Post-Delivery Apparition Waves ---
     function startApparitionWaves(intervalMs) {
       var btn = document.getElementById('playFlightBtn');
       var delay = intervalMs || ZCFG.apparition_wave_interval_ms || 3200;
@@ -161,7 +264,7 @@
           var badge = document.getElementById('replayBadge');
           if (badge) {
             badge.style.display = 'inline-block';
-            badge.textContent = 'Delivery completed | Apparition Wave #' + waveNumber;
+            badge.textContent = 'Delivery completed | Wave #' + waveNumber;
           }
         }
         selectStop(next, false);
@@ -176,7 +279,7 @@
         waveNumber = 1;
         if (replayEl) {
           replayEl.style.display = 'inline-block';
-          replayEl.textContent = 'Delivery completed | Apparition Wave #1';
+          replayEl.textContent = 'Delivery completed | Wave #1';
         }
         selectStop(currentStopIdx || 0, false);
         startApparitionWaves();
@@ -190,7 +293,6 @@
       selectStop(best, true);
     }
 
-    // Quantum mode toggle API
     global.setQuantumMeridianMode = function(enabled) {
       quantumMeridianEnabled = Boolean(enabled);
       if (map2d) {
@@ -198,21 +300,8 @@
         map2d.focusStop(currentStopIdx, false, waveNumber);
       }
       updateHudForStop(currentStopIdx);
-      var qBtn = document.getElementById('qc-quantum');
-      var sBtn = document.getElementById('qc-sleigh');
-      var note = document.getElementById('qc-note');
-      if (note) note.style.display = quantumMeridianEnabled ? 'block' : 'none';
-      if (qBtn) {
-        qBtn.style.background = quantumMeridianEnabled ? '#f59e0b' : '#334155';
-        qBtn.style.color = quantumMeridianEnabled ? '#111' : '#fff';
-      }
-      if (sBtn) {
-        sBtn.style.background = quantumMeridianEnabled ? '#334155' : '#f59e0b';
-        sBtn.style.color = quantumMeridianEnabled ? '#fff' : '#111';
-      }
     };
 
-    // Timetable renderer
     function renderPraktanTimetable() {
       var box = document.getElementById('cycleTimetable');
       if (!box || !Array.isArray(ZCFG.cycles)) return;
@@ -235,28 +324,138 @@
       });
       var unlockEl = document.getElementById('praktanNextUnlock');
       if (unlockEl && nextUnlockMs !== null) {
-        var localStr = new Date(nextUnlockMs).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-        unlockEl.textContent = 'Next unlock (' + nextUnlockTitle + '): ' + localStr + ' (your local time)';
+        unlockEl.textContent = 'Next unlock (' + nextUnlockTitle + '): ' + new Date(nextUnlockMs).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
       }
     }
 
-    // Wire UI controls
     function openWorkshopTab(tabName) {
+      closeAllPopovers();
       var sp = document.getElementById('sidePanel');
-      var db = document.getElementById('desktopToggleBtn');
       if (sp) {
         sp.classList.remove('collapsed');
-        if (global.innerWidth < 900) sp.classList.add('mobile-open');
+        sp.classList.add('mobile-open');
       }
-      if (db) db.textContent = 'Hide Workshop Panel';
       var tabBtn = document.querySelector('.panel-tabs button[data-tab="' + tabName + '"]');
       if (tabBtn) tabBtn.click();
       global.setTimeout(function() {
         if (globe) globe.resize();
         if (map2d) map2d.invalidateSize();
+        if (orrery) orrery.resize();
       }, 280);
     }
 
+    // --- Wire Edge Icon Dock (each icon confirms intention first!) ---
+    function bindDockIcon(btnId, opts) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        if (opts.directIfOpen && opts.popoverId) {
+          var pop = document.getElementById(opts.popoverId);
+          if (pop && pop.classList.contains('open')) { closeAllPopovers(); return; }
+        }
+        askIntention({
+          title: opts.title,
+          body: opts.body,
+          disclaimer: opts.disclaimer,
+          confirmLabel: opts.confirmLabel || 'Open',
+          onConfirm: function() {
+            if (opts.popoverId) togglePopover(opts.popoverId, btn);
+            if (opts.onConfirm) opts.onConfirm(btn);
+          }
+        });
+      });
+    }
+
+    bindDockIcon('dockRouteBtn', {
+      title: 'Open Route & Apparition Waves',
+      body: 'View the 35 UTC meridian stops, slider, wave controls, and Quantum Tumtum status.',
+      popoverId: 'popRoute',
+      directIfOpen: true
+    });
+    bindDockIcon('dockWorldsBtn', {
+      title: 'Switch World or Map Layers',
+      body: 'Choose between 3D Globe (AZ Earth, Mah Moon, ZB Mars), 2D Map, and base layers. External satellite imagery is only loaded if you confirm Satellite Data.',
+      popoverId: 'popWorlds',
+      directIfOpen: true
+    });
+    var satDockBtn = document.getElementById('dockSatBtn');
+    if (satDockBtn) satDockBtn.addEventListener('click', requestSatelliteData);
+
+    bindDockIcon('dockOrreryBtn', {
+      title: 'Open To-Scale Chakra Orrery',
+      body: 'Launch the offline 3D Solar System Orrery powered by project-ilm/chakra with Sun, planets, Moon (Mah), stars, and constellations.',
+      disclaimer: 'Disclaimer: Low-precision analytic ephemeris for education and cultural exploration, not navigation or safety-critical use.',
+      confirmLabel: 'Launch Orrery',
+      onConfirm: function() { setViewMode('orrery'); }
+    });
+    bindDockIcon('dockEcosystemBtn', {
+      title: 'Ecosystem Messages & Contribute',
+      body: 'Open Praktan Express messages, Cycle timetable, and zero-PII invitations to contribute via the Adults\' Desk.',
+      popoverId: 'popEcosystem',
+      directIfOpen: true
+    });
+    bindDockIcon('dockWorkshopBtn', {
+      title: 'Open Workshop & Adults\' Desk',
+      body: 'Open the collapsed Workshop drawer containing Route & 76 ILM languages, Kid Comics, Toy Builder (1.5 V safe DIY), and the zero-PII Adults\' Desk.',
+      confirmLabel: 'Open Workshop',
+      onConfirm: function() { openWorkshopTab('route'); }
+    });
+    bindDockIcon('dockTranslateBtn', {
+      title: 'Load Google Translate?',
+      body: 'This will load an external script from translate.google.com to translate page text. Zero personal data is sent by this portal.',
+      disclaimer: 'External service: Google Translate (subject to Google terms).',
+      confirmLabel: 'Load Translate',
+      onConfirm: function() {
+        var pop = document.getElementById('popTranslate');
+        if (pop) pop.classList.add('open');
+        if (!document.getElementById('gtrans-script')) {
+          global.googleTranslateElementInit = function() {
+            new google.translate.TranslateElement({ pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE }, 'google_translate_element');
+          };
+          var sc = document.createElement('script');
+          sc.id = 'gtrans-script';
+          sc.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+          sc.async = true;
+          document.body.appendChild(sc);
+        }
+      }
+    });
+
+    // Close buttons inside popovers
+    document.querySelectorAll('[data-close-pop]').forEach(function(btn) {
+      btn.addEventListener('click', closeAllPopovers);
+    });
+
+    // Disclaimer expand/collapse button
+    var discBtn = document.getElementById('mobFullDiscBtn');
+    var discFull = document.getElementById('discFullPanel');
+    if (discBtn && discFull) {
+      discBtn.addEventListener('click', function() {
+        var open = discFull.classList.toggle('open');
+        discBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        discBtn.textContent = open ? 'Hide' : 'Full';
+      });
+    }
+
+    // Wire Orrery Controls
+    var orrScaleBtn = document.getElementById('orreryScaleBtn');
+    var orrPlayBtn = document.getElementById('orreryPlayBtn');
+    var orrBackBtn = document.getElementById('orreryBackBtn');
+    var orrScaleMode = 'true';
+    if (orrScaleBtn) orrScaleBtn.addEventListener('click', function() {
+      orrScaleMode = orrScaleMode === 'true' ? 'log' : 'true';
+      if (orrery) orrery.setScaleMode(orrScaleMode);
+      orrScaleBtn.textContent = orrScaleMode === 'true' ? 'Switch to Log View' : 'Switch to True AU';
+    });
+    if (orrPlayBtn) orrPlayBtn.addEventListener('click', function() {
+      if (!orrery) return;
+      var next = !orrery.isPlaying();
+      orrery.setPlaying(next);
+      orrPlayBtn.textContent = next ? 'Pause' : 'Play';
+    });
+    if (orrBackBtn) orrBackBtn.addEventListener('click', function() { setViewMode('globe'); });
+
+    // Standard controls
     document.querySelectorAll('.layer-btn').forEach(function(btn) {
       btn.addEventListener('click', function() { setLayer(btn.getAttribute('data-layer')); });
     });
@@ -281,6 +480,7 @@
     if (nextBtn) nextBtn.addEventListener('click', function() { selectStop((currentStopIdx + 1) % STOPS.length, true); });
 
     document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { closeIntention(); closeAllPopovers(); return; }
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
       if (e.key === 'ArrowRight') selectStop((currentStopIdx + 1) % STOPS.length, true);
       if (e.key === 'ArrowLeft') selectStop((currentStopIdx - 1 + STOPS.length) % STOPS.length, true);
@@ -303,28 +503,13 @@
       startApparitionWaves(isPostDeliveryMode ? undefined : 1800);
     });
 
-    // Side panel & mobile drawer
+    // Side panel close (starts collapsed by default!)
     var sidePanel = document.getElementById('sidePanel');
-    var desktopBtn = document.getElementById('desktopToggleBtn');
-    var mobileFab = document.getElementById('mobileGiftFab');
-    if (desktopBtn) desktopBtn.addEventListener('click', function() {
-      var collapsed = sidePanel.classList.toggle('collapsed');
-      desktopBtn.textContent = collapsed ? 'Open Workshop Panel' : 'Hide Workshop Panel';
-      global.setTimeout(function() { if (globe) globe.resize(); if (map2d) map2d.invalidateSize(); }, 280);
-    });
-    if (mobileFab) mobileFab.addEventListener('click', function() {
-      sidePanel.classList.add('mobile-open');
-      sidePanel.classList.remove('collapsed');
-    });
     var closeBtn = document.getElementById('closePanelBtn');
-    if (closeBtn) closeBtn.addEventListener('click', function() {
-      if (global.innerWidth < 900) {
-        sidePanel.classList.remove('mobile-open');
-      } else {
-        sidePanel.classList.add('collapsed');
-        if (desktopBtn) desktopBtn.textContent = 'Open Workshop Panel';
-        global.setTimeout(function() { if (globe) globe.resize(); if (map2d) map2d.invalidateSize(); }, 280);
-      }
+    if (closeBtn && sidePanel) closeBtn.addEventListener('click', function() {
+      sidePanel.classList.add('collapsed');
+      sidePanel.classList.remove('mobile-open');
+      global.setTimeout(function() { if (globe) globe.resize(); if (map2d) map2d.invalidateSize(); if (orrery) orrery.resize(); }, 280);
     });
 
     document.querySelectorAll('.panel-tabs button').forEach(function(btn) {
@@ -335,44 +520,17 @@
       });
     });
 
-    // Mobile folded controls
-    var discBtn = document.getElementById('mobFullDiscBtn');
-    var discEl = document.getElementById('intl-disclaimer');
-    var optBtn = document.getElementById('mobOptionsBtn');
-    var popEl = document.getElementById('mobile-options-popover');
-    var prakBtn = document.getElementById('mobPraktanBtn');
-    var prakEl = document.getElementById('praktan-banner');
-    if (discBtn && discEl) discBtn.addEventListener('click', function() {
-      var open = discEl.classList.toggle('mobile-open');
-      discBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      discBtn.textContent = open ? 'Hide' : 'Full';
-      if (globe) globe.resize();
-      if (map2d) map2d.invalidateSize();
-    });
-    if (prakBtn && prakEl) prakBtn.addEventListener('click', function() {
-      prakBtn.classList.toggle('active', prakEl.classList.toggle('mobile-open'));
-      if (globe) globe.resize();
-      if (map2d) map2d.invalidateSize();
-    });
-    if (optBtn && popEl) optBtn.addEventListener('click', function() {
-      optBtn.classList.toggle('active', popEl.classList.toggle('open'));
-    });
-
     // Initialize reusable modules
     if (global.ZistgahWorkshop) {
       global.ZistgahWorkshop.init({
-        STOPS: STOPS,
-        ILM76: ILM76,
-        ZCFG: ZCFG,
-        utils: U,
+        STOPS: STOPS, ILM76: ILM76, ZCFG: ZCFG, utils: U,
         selectStop: selectStop,
         renderPraktanTimetable: renderPraktanTimetable
       });
     }
     if (global.ZistgahQuantumWaves) {
       global.ZistgahQuantumWaves.init({
-        stops: STOPS,
-        selectStop: selectStop,
+        stops: STOPS, selectStop: selectStop,
         getCurrentIdx: function() { return currentStopIdx; }
       });
     }
@@ -384,17 +542,9 @@
       });
     }
 
-    // Bind QC buttons
-    var qBtn = document.getElementById('qc-quantum');
-    var sBtn = document.getElementById('qc-sleigh');
-    if (qBtn) qBtn.onclick = function() { global.setQuantumMeridianMode(true); };
-    if (sBtn) sBtn.onclick = function() { global.setQuantumMeridianMode(false); };
-
-    // Boot default view: 3D Satellite Earth Globe with Zistgah Domes + Mah + ZB
+    // Boot full-viewport 3D Globe (ALL boxes collapsed by default, NO external satellite fetch until user confirms!)
     setViewMode(activeView);
-    setLayer(activeLayer);
     syncToLiveClock();
-    global.setQuantumMeridianMode(true);
   }
 
   U.loadConfig('config/santa-config.json').then(boot);

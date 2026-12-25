@@ -983,3 +983,199 @@ input[type="text"], input[type="search"], select, textarea {
     display: none;
   }
 }
+/* === v5.0: Full-Viewport Stage + Collapsed-by-Default Icon Dock + Intention Gate + Orrery === */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #020617;
+}
+#slim-disclaimer {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  background: #fff3cd;
+  color: #3a2a00;
+  font: 700 12px/1 system-ui, sans-serif;
+  position: relative;
+  z-index: 900;
+}
+#slim-disclaimer button {
+  background: #3a2a00;
+  color: #fff3cd;
+  border: none;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font: 700 11px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+#discFullPanel {
+  display: none;
+  position: fixed;
+  top: 28px;
+  left: 0;
+  right: 0;
+  max-height: 55vh;
+  overflow: auto;
+  background: #fffbeb;
+  color: #3a2a00;
+  padding: 10px 16px;
+  font: 500 12.5px/1.45 system-ui, sans-serif;
+  border-bottom: 2px solid #f59e0b;
+  z-index: 895;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+#discFullPanel.open { display: block; }
+.workspace.v5-full {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 28px) !important;
+  overflow: hidden;
+}
+.workspace.v5-full .map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+#santaOrrery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 70%, #000 100%);
+  z-index: 1;
+}
+/* Floating Edge Icon Dock */
+#iconDock {
+  position: fixed;
+  top: 40px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 650;
+}
+.dock-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #f8fafc;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+.dock-icon:hover { transform: scale(1.06); border-color: #fde047; }
+.dock-icon.active { background: #f59e0b; color: #111827; border-color: #fef08a; }
+.dock-icon.enabled { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.55); }
+
+/* Folded Icon Popovers (ALL hidden by default) */
+.icon-popover {
+  display: none;
+  position: fixed;
+  top: 40px;
+  left: 64px;
+  width: min(360px, calc(100vw - 80px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  padding: 12px;
+  color: #f1f5f9;
+  z-index: 660;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+}
+.icon-popover.open { display: block; }
+.pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #fde68a;
+}
+.pop-close {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* Intention Gate Modal */
+#intentionModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 16px;
+}
+#intentionModal.open { display: flex; }
+.intention-card {
+  width: min(440px, 100%);
+  background: #0f172a;
+  border: 2px solid #f59e0b;
+  border-radius: 14px;
+  padding: 16px 18px;
+  color: #f8fafc;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.65);
+}
+.intention-card h3 { margin: 0 0 8px; color: #fde68a; font-size: 16px; }
+.intention-card p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+.intention-disclaimer {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  color: #fde68a;
+  margin-bottom: 12px;
+}
+.intention-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Orrery HUD & Labels */
+#orreryHud {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 8px;
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid #38bdf8;
+  border-radius: 999px;
+  padding: 5px 12px;
+  color: #f1f5f9;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  z-index: 640;
+  white-space: nowrap;
+}
+.orrery-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  color: #e2e8f0;
+  font: 700 10px/1.1 system-ui, sans-serif;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+  z-index: 360;
+}
+#sidePanel.collapsed { display: none !important; }
+#sidePanel.mobile-open { display: flex !important; position: fixed; top: 28px; right: 0; bottom: 0; width: min(410px, 100vw); z-index: 700; }

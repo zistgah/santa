@@ -326,9 +326,47 @@
     );
     earthGroup.add(atmoMesh);
 
-    // Cache loaded textures per mode
+    // Cache loaded textures per mode (external tiles ONLY fetched on explicit user intention)
     var texCache = {};
-    function setLayer(mode) {
+    var satelliteTilesEnabled = Boolean(options.autoLoadSatellite);
+    var satellitesVisible = false;
+    var satelliteGroup = new THREE.Group();
+    earthGroup.add(satelliteGroup);
+    var orbitingSats = [];
+
+    function initOrbitalSatellites() {
+      if (orbitingSats.length > 0) return;
+      // Illustrative orbital shells (not real-time telemetry)
+      var defs = [
+        { name: 'ISS (LEO)', r: 1.14, inc: 0.90, speed: 0.72, color: 0xfef08a },
+        { name: 'Weather / Met (LEO)', r: 1.19, inc: 1.48, speed: 0.56, color: 0x38bdf8 },
+        { name: 'Earth-Obs (SSO)', r: 1.24, inc: 1.71, speed: 0.44, color: 0x34d399 },
+        { name: 'GNSS / Nav (MEO)', r: 1.42, inc: 0.96, speed: 0.24, color: 0xfb923c }
+      ];
+      defs.forEach(function(d, idx) {
+        var ringGeo = new THREE.TorusGeometry(d.r, 0.0035, 6, 72);
+        var ringMat = new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.35 });
+        var ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2 - d.inc;
+        ring.rotation.y = idx * 0.7;
+        satelliteGroup.add(ring);
+
+        var satPivot = new THREE.Group();
+        satPivot.rotation.x = -d.inc;
+        satPivot.rotation.y = idx * 0.7;
+        var satMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.032, 0.016, 0.056),
+          new THREE.MeshBasicMaterial({ color: d.color })
+        );
+        satMesh.position.set(d.r, 0, 0);
+        satPivot.add(satMesh);
+        satelliteGroup.add(satPivot);
+        orbitingSats.push({ mesh: satMesh, r: d.r, speed: d.speed, angle: idx * 1.4, name: d.name });
+      });
+      satelliteGroup.visible = satellitesVisible;
+    }
+
+    function setLayer(mode, allowExternalFetch) {
       if (texCache[mode]) {
         earthMat.map = texCache[mode];
         earthMat.needsUpdate = true;
@@ -336,13 +374,29 @@
       }
       earthMat.map = makeProceduralEarthTexture(mode);
       earthMat.needsUpdate = true;
-      buildTileEquirectangularTexture(mode, function(tex) {
-        texCache[mode] = tex;
-        earthMat.map = tex;
-        earthMat.needsUpdate = true;
-      });
+      if (allowExternalFetch || satelliteTilesEnabled) {
+        buildTileEquirectangularTexture(mode, function(tex) {
+          texCache[mode] = tex;
+          earthMat.map = tex;
+          earthMat.needsUpdate = true;
+        });
+      }
     }
-    setLayer(defaultLayer);
+    setLayer(defaultLayer, satelliteTilesEnabled);
+
+    function enableSatelliteData() {
+      satelliteTilesEnabled = true;
+      satellitesVisible = true;
+      initOrbitalSatellites();
+      satelliteGroup.visible = true;
+      setLayer('satellite', true);
+    }
+
+    function setSatellitesVisible(vis) {
+      satellitesVisible = Boolean(vis);
+      if (satellitesVisible) initOrbitalSatellites();
+      satelliteGroup.visible = satellitesVisible;
+    }
 
     // --- Flight Route Curve ---
     var routePts = [];
@@ -634,6 +688,12 @@
     function animate() {
       if (!active) return;
       rafId = global.requestAnimationFrame(animate);
+      if (satellitesVisible && orbitingSats.length) {
+        orbitingSats.forEach(function(s) {
+          s.angle += s.speed * 0.012;
+          s.mesh.position.set(s.r * Math.cos(s.angle), 0, s.r * Math.sin(s.angle));
+        });
+      }
       updateCamera();
       renderer.render(scene, camera);
       updateWorldLabels();
@@ -644,7 +704,9 @@
     animate();
 
     return {
-      setLayer: setLayer,
+      setLayer: function(mode) { setLayer(mode, satelliteTilesEnabled); },
+      enableSatelliteData: enableSatelliteData,
+      setSatellitesVisible: setSatellitesVisible,
       focusStop: focusStop,
       focusWorld: focusWorld,
       resize: resize,

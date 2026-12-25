@@ -1,7 +1,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v4.0",
+  "version": "2026.12.25-v5.0",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -261,5 +261,7 @@
       "domeLng": -42,
       "description": "Martian canyon Eco-CEM habitat dome (conceived earlier as Mangal Kamna). Quadrotor embodiment and bounded life-support basins (0.38 g)."
     }
-  ]
+  ],
+  "auto_load_satellite": false,
+  "orrery_source": "https://github.com/project-ilm/chakra"
 }

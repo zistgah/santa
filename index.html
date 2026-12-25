@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Portal code: GPL-3.0-only. Story, text, poster artwork and marks: (c) 2026 Abhishek Choudhary, AyeAI. All rights reserved. -->
-<!-- Tri-World 3D Dome architecture compatible with zistgah/dome (DOI 10.5281/zenodo.21449034). -->
+<!-- Reuses zistgah/dome (DOI 10.5281/zenodo.21449034) and project-ilm/chakra (vendor/chakra-core.js, GPL-3.0-or-later). -->
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <meta name="generator" content="Zistgah Santa Tracker & Open Toy Factory (Project-ILM)">
-<title>Zistgah Live Santa Tracker Globe &amp; Open Toy Factory | AZ, Mah, ZB | Project ILM 76</title>
+<title>Zistgah Live Santa Tracker Globe &amp; Chakra Orrery | AZ, Mah, ZB | Project ILM 76</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/styles.css">
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
@@ -20,7 +20,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v4.0",
+  "version": "2026.12.25-v5.0",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -280,14 +280,19 @@
       "domeLng": -42,
       "description": "Martian canyon Eco-CEM habitat dome (conceived earlier as Mangal Kamna). Quadrotor embodiment and bounded life-support basins (0.38 g)."
     }
-  ]
+  ],
+  "auto_load_satellite": false,
+  "orrery_source": "https://github.com/project-ilm/chakra"
 }
 </script>
-<div id="mobile-disclaimer-bar" role="note"><span>Disclaimer: To be used under adult supervision only. Contains AI.</span><button type="button" id="mobFullDiscBtn" aria-expanded="false">Full</button></div>
-<div id="intl-disclaimer" role="note" style="background:#fff3cd;color:#3a2a00;padding:8px 12px;font:600 14px/1.45 system-ui,sans-serif;position:relative;z-index:9999">
-<p style="margin:0 0 4px">This site is to be used by children only under adult supervision. AI must not be given to kids without adult supervision, period. Let the kids enjoy it, but keep an eye. Do it in front of you. AI is a wonderful tool as long as it is used responsibly.</p>
-<details style="font-weight:400;font-size:13px"><summary style="cursor:pointer;font-weight:600">Full disclaimers (all countries)</summary>
-<ul style="margin:6px 0 0 18px;padding:0">
+
+<!-- Exact required 1-line disclaimer -->
+<div id="slim-disclaimer" role="note">
+  <span>Disclaimer: Contains AI. Under adult supervision only</span>
+  <button type="button" id="mobFullDiscBtn" aria-expanded="false">Full</button>
+</div>
+<div id="discFullPanel" role="region" aria-label="Full disclaimers">
+  <ul style="margin:6px 0 0 18px;padding:0">
 <li><b>Children and privacy.</b> No accounts, no cookies, no analytics, no names, emails or photos asked. Built to the intent of COPPA (USA), GDPR and UK GDPR including the Age Appropriate Design Code (EU, UK), India DPDP Act 2023, LGPD (Brazil), PIPL (China), APPI (Japan), PIPA (Korea), Privacy Act (Australia), PIPEDA (Canada), POPIA (South Africa), NDPA (Nigeria) and other national child-privacy laws. Any submission is made by an adult.</li>
 <li><b>Map.</b> The map shows land and sea only. It shows no political boundaries and takes no position on any border, territory or name. Place names mark time zones only.</li>
 <li><b>Santa and the story.</b> A festive story for all, of any faith or none. No naughty or nice tracking. The tracker is a time-zone animation, not a real flight.</li>
@@ -309,106 +314,17 @@
 <li><b>Corrections.</b> If something here is wrong, it is corrected openly with a dated corrigendum, not silently.</li>
 <li><b>Your local law.</b> Use only where lawful. Nothing here limits rights that the law of your country gives you and cannot be waived.</li>
 <li><b>Liability.</b> Provided as is, without warranty, to the extent the law of your country allows.</li>
-</ul></details>
-<div id="google_translate_element" style="margin-top:4px"></div>
-</div>
-<div id="praktan-banner" role="region" aria-label="Praktan Express" style="background:linear-gradient(90deg,#0f172a 0%,#1e1b4b 55%,#7c2d12 100%);border-bottom:2px solid #f59e0b;color:#f8fafc;padding:8px 14px;font:600 13px/1.45 system-ui,sans-serif;position:relative;z-index:590;">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-    <div><span style="background:#f59e0b;color:#111827;padding:2px 8px;border-radius:999px;font-weight:800;margin-inline-end:8px;">Praktan Express, cycle 1 of 365</span><span id="praktanNextUnlock" style="color:#fde68a;">Next unlock: computing in your local time...</span></div>
-    <div id="replayBadge" style="display:none;background:#0284c7;color:#fff;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;">Replayed for your time zone</div>
-  </div>
-  <div style="font-weight:400;font-size:12.5px;color:#e2e8f0;margin-top:4px;">&ldquo;to march together, not as a Global South or a Global North, but towards a Global Centre, where capability is distributed and humanity remains sovereign.&rdquo; <span style="color:#fde68a;">(Santa delivers an open toy factory.)</span></div>
-  <div id="tumtum-banner-line" style="font-size:11.5px;color:#bae6fd;margin-top:3px;font-weight:500;">Santa has completed his delivery! All 197 Open Toy Factories remain open globally while his <strong>Quantum Tumtum</strong> apparitions keep sweeping across the meridians in Linguistic and Cultural Equity waves.</div>
-  <div id="ecosystem-ticker" class="ecosystem-ticker" role="region" aria-label="Ecosystem messages and invitations to contribute">
-    <span class="eco-tag" id="ecoTag">Global Centre</span>
-    <span class="eco-text" id="ecoText">Loading ecosystem message...</span>
-    <button type="button" class="eco-cta" id="ecoCtaBtn">Open Adults' Desk</button>
-    <div class="eco-controls">
-      <button type="button" class="eco-btn" id="ecoPrevBtn" title="Previous message" aria-label="Previous ecosystem message">&#8249;</button>
-      <button type="button" class="eco-btn" id="ecoPauseBtn" title="Pause or resume rotation" aria-label="Pause or resume ecosystem message rotation">Pause</button>
-      <button type="button" class="eco-btn" id="ecoNextBtn" title="Next message" aria-label="Next ecosystem message">&#8250;</button>
-    </div>
-  </div>
+</ul>
 </div>
 
-<header class="topbar no-print">
-  <div class="brand">
-    <span>Zistgah Santa Tracker</span>
-    <span class="pill">ILM 76</span>
-  </div>
-  <div class="top-controls">
-    <a id="gmapsLink" href="https://www.google.com/maps/search/?api=1&query=1.8721,-157.4278" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="display:none">Open Stop in Google Maps</a>
-    <button type="button" id="desktopToggleBtn" class="btn btn-slate btn-sm">Hide Workshop Panel</button>
-  </div>
-</header>
-
-<div class="workspace">
+<!-- Full-viewport Globe / 2D Map / Chakra Orrery Stage -->
+<div class="workspace v5-full">
   <div class="map-stage">
-    <div id="santaGlobe" aria-label="Interactive 3D Satellite Earth Globe with Zistgah Domes, Mah and ZB"></div>
-    <div id="santaMap" aria-label="Interactive 2D Santa Tracker Map" style="display:none"></div>
-    <div id="globeWorldDock" class="no-print" role="group" aria-label="Tri-World selector (AZ, Mah, ZB)">
-      <button type="button" class="world-pill active" data-world="earth" title="Asli Zistgah (Earth)">AZ Earth</button>
-      <button type="button" class="world-pill" data-world="moon" title="Zistgah-e-Mahtab (Moon, OASIS, lander, 0.165g)">Mah Moon</button>
-      <button type="button" class="world-pill" data-world="mars" title="Zistgah-e-Bahram (Mars, Mangal Kamna, quadrotor, 0.38g)">ZB Mars</button>
-    </div>
-    <div id="worldMetaLine" class="no-print">AZ Earth | 35 Zistgah Domes (zistgah/dome) | 197 Open Toy Factories | Satellite Earth Default</div>
-
-    <div class="map-hud no-print">
-      <div class="hud-row">
-        <div>
-          <div class="hud-stop" id="hudStopTitle">Stop 1/35: Kiritimati, Kiribati (UTC+14:00)</div>
-          <div class="hud-meta" id="hudStopMeta">Launch: 2026-12-24 10:00 UTC (15:30 IST) | Open Toy Factory Launch</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="playFlightBtn" class="btn btn-red btn-sm">Fly Route</button>
-          <button type="button" id="liveClockBtn" class="btn btn-slate btn-sm">Live Sync</button>
-        </div>
-      </div>
-      <div class="hud-scrubber">
-        <button type="button" id="prevStopBtn" class="step-btn" title="Previous meridian stop" aria-label="Previous meridian stop">&#8249;</button>
-        <span style="font-size:0.72rem;color:#94a3b8;">UTC+14</span>
-        <input type="range" id="routeSlider" min="0" max="34" step="1" value="0" aria-label="Santa 26-hour route scrubber">
-        <span style="font-size:0.72rem;color:#94a3b8;">UTC-12</span>
-        <button type="button" id="nextStopBtn" class="step-btn" title="Next meridian stop" aria-label="Next meridian stop">&#8250;</button>
-      </div>
-      <div class="hud-quantum-bar" id="hudQuantumBar">
-        <span class="hud-q-pill" id="hudMeridianPlacesCount">&#x1F6FA; Quantum Tumtum: 3 places on meridian at once</span>
-        <span class="hud-f-pill" id="hudFactoriesCount">&#x1F3ED; 0 Open Toy Factories left behind</span>
-      </div>
-    </div>
-
-    <div class="map-layers no-print" role="group" aria-label="Map style and view switcher">
-      <button type="button" class="view-btn active" data-view="globe">3D Globe</button>
-      <button type="button" class="view-btn" data-view="map2d">2D Map</button>
-      <button type="button" class="layer-btn active" data-layer="satellite">Satellite Earth</button>
-      <button type="button" class="layer-btn" data-layer="street">Street Map</button>
-      <button type="button" class="layer-btn" data-layer="dark">Night Globe</button>
-    </div>
-    <div id="mobile-options-popover" role="dialog" aria-label="Map and tracker options">
-      <div class="mob-pop-label">Map Layer</div>
-      <div class="mob-pop-row">
-        <button type="button" class="btn btn-sm btn-slate mob-layer-proxy" data-layer="street">Street Map</button>
-        <button type="button" class="btn btn-sm btn-slate mob-layer-proxy" data-layer="satellite">Satellite Earth</button>
-        <button type="button" class="btn btn-sm btn-slate mob-layer-proxy" data-layer="dark">Night Globe</button>
-      </div>
-      <div class="mob-pop-label">Quantum Craft Mode</div>
-      <div class="mob-pop-row">
-        <button type="button" class="btn btn-sm btn-gold" id="mobQcRouteBtn">Quantum craft route</button>
-        <button type="button" class="btn btn-sm btn-slate" id="mobQcWaveBtn">Quantum craft</button>
-      </div>
-    </div>
-    <div id="mobile-map-dock">
-      <button type="button" class="mob-pill-btn" id="mobOptionsBtn">Options</button>
-      <button type="button" class="mob-pill-btn" id="mobPraktanBtn">Praktan</button>
-    </div>
-    <div id="qcraft" style="position:absolute;right:12px;bottom:14px;z-index:460;background:#111c33;border:1px solid #f59e0b;border-radius:10px;padding:6px;font:600 13px system-ui,sans-serif;color:#fff">
-<button type="button" id="qc-sleigh" style="padding:6px 10px;border-radius:8px;border:0;background:#f59e0b;color:#111">Quantum craft route</button>
-<button type="button" id="qc-quantum" style="padding:6px 10px;border-radius:8px;border:0;background:#334155;color:#fff">Quantum craft</button>
-<div id="qc-note" style="font-weight:400;font-size:12px;margin-top:4px;max-width:260px;display:none">Quantum craft: Santa is at every place where it is midnight now, all at once, along the midnight line.</div>
-</div>
+    <div id="santaGlobe" aria-label="Interactive 3D Globe with Zistgah Domes, Mah and ZB"></div>
+    <div id="santaMap" aria-label="Interactive 2D Map" style="display:none"></div>
+    <div id="santaOrrery" aria-label="To-scale Solar System Orrery powered by project-ilm/chakra" style="display:none"></div>
   </div>
-
-  <aside id="sidePanel" class="side-panel" aria-label="Zistgah Workshop Gift Box">
+  <aside id="sidePanel" class="side-panel collapsed" aria-label="Zistgah Workshop Gift Box">
     <div class="gift-header no-print">
       <div class="gift-title">
         <span>&#127873;</span>
@@ -683,23 +599,124 @@ So? 100s:Billions?</pre>
   </aside>
 </div>
 
-<button type="button" id="mobileGiftFab" class="gift-fab no-print" aria-label="Open Workshop Gift Box">
-  <span class="gift-fab-icon">&#127873;</span>
-  <span>Open Gift Box</span>
-</button>
+<!-- Floating Edge Icon Dock (ALL bars and menus folded inside icons; click confirms intention first) -->
+<nav id="iconDock" class="no-print" aria-label="Zistgah tracker controls">
+  <button type="button" class="dock-icon" id="dockRouteBtn" title="Route & Apparition Waves" aria-label="Route and Apparition Waves">&#x1F9ED;</button>
+  <button type="button" class="dock-icon" id="dockWorldsBtn" title="Worlds & Map Layers (AZ, Mah, ZB)" aria-label="Worlds and Map Layers">&#x1F30D;</button>
+  <button type="button" class="dock-icon" id="dockSatBtn" title="Include Satellite Data & Show Satellites" aria-label="Include Satellite Data and Show Satellites">&#x1F6F0;&#xFE0F;</button>
+  <button type="button" class="dock-icon" id="dockOrreryBtn" title="To-Scale Chakra Orrery (Solar System, Stars, Constellations)" aria-label="To-Scale Chakra Orrery">&#x1FA90;</button>
+  <button type="button" class="dock-icon" id="dockEcosystemBtn" title="Ecosystem Messages & Contribute" aria-label="Ecosystem Messages and Contribute">&#x1F3DB;&#xFE0F;</button>
+  <button type="button" class="dock-icon" id="dockWorkshopBtn" title="Workshop, Comics, Toy Builder & Adults' Desk" aria-label="Open Workshop">&#x1F381;</button>
+  <button type="button" class="dock-icon" id="dockTranslateBtn" title="Translate (loads external Google Translate on confirmation)" aria-label="Translate page">&#x1F310;</button>
+</nav>
+
+<!-- Popover 1: Route & Apparition Waves (collapsed by default) -->
+<div id="popRoute" class="icon-popover" role="dialog" aria-label="Route and Apparition Waves">
+  <div class="pop-header"><span>Route &amp; Apparition Waves</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+    <span id="replayBadge" style="background:#0284c7;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">Delivery completed | Wave #1</span>
+    <a id="gmapsLink" href="https://www.google.com/maps/search/?api=1&query=1.8721,-157.4278" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Maps</a>
+  </div>
+  <div class="hud-stop" id="hudStopTitle" style="font-size:13px;font-weight:800;color:#fde68a;">Stop 1/35: Kiritimati, Kiribati (UTC+14:00)</div>
+  <div class="hud-meta" id="hudStopMeta" style="font-size:11.5px;color:#cbd5e1;margin:3px 0 8px;">Delivery completed | 35 Zistgah Domes</div>
+  <div class="hud-scrubber" style="margin-bottom:8px;">
+    <button type="button" id="prevStopBtn" class="step-btn" aria-label="Previous stop">&#8249;</button>
+    <input type="range" id="routeSlider" min="0" max="34" step="1" value="0" aria-label="Route scrubber">
+    <button type="button" id="nextStopBtn" class="step-btn" aria-label="Next stop">&#8250;</button>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+    <button type="button" id="playFlightBtn" class="btn btn-red btn-sm">Pause Waves</button>
+    <button type="button" id="liveClockBtn" class="btn btn-slate btn-sm">Live Sync</button>
+    <button type="button" id="qc-quantum" class="btn btn-gold btn-sm">Quantum wave</button>
+    <button type="button" id="qc-sleigh" class="btn btn-slate btn-sm">Single focus</button>
+  </div>
+  <div id="hudMeridianPlacesCount" style="font-size:11px;color:#7dd3fc;">Quantum Tumtum: 3 places on meridian at once</div>
+  <div id="hudFactoriesCount" style="font-size:11px;color:#6ee7b7;margin-top:2px;">197 Open Toy Factories · 35 Domes</div>
+  <div id="qc-note" style="display:none"></div>
+</div>
+
+<!-- Popover 2: Worlds & Layers (collapsed by default) -->
+<div id="popWorlds" class="icon-popover" role="dialog" aria-label="Worlds and Map Layers">
+  <div class="pop-header"><span>Worlds &amp; View</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+    <button type="button" class="view-btn active" data-view="globe">3D Globe</button>
+    <button type="button" class="view-btn" data-view="map2d">2D Map</button>
+    <button type="button" class="view-btn" data-view="orrery">Chakra Orrery</button>
+  </div>
+  <div style="font-size:11.5px;color:#94a3b8;margin-bottom:5px;">Focus Tri-World Habitat:</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+    <button type="button" class="world-pill active" data-world="earth">AZ Earth</button>
+    <button type="button" class="world-pill" data-world="moon">Mah Moon</button>
+    <button type="button" class="world-pill" data-world="mars">ZB Mars</button>
+  </div>
+  <div id="worldMetaLine" style="position:static;margin-bottom:10px;display:block;">AZ Earth | 35 Zistgah Domes (zistgah/dome) | 197 Open Toy Factories</div>
+  <div style="font-size:11.5px;color:#94a3b8;margin-bottom:5px;">Base Layer (Satellite pulls external imagery on confirmation):</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+    <button type="button" class="layer-btn" data-layer="satellite">Satellite Earth</button>
+    <button type="button" class="layer-btn active" data-layer="street">Offline Globe</button>
+    <button type="button" class="layer-btn" data-layer="dark">Night Globe</button>
+  </div>
+</div>
+
+<!-- Popover 3: Ecosystem Messages & Contribute (collapsed by default) -->
+<div id="popEcosystem" class="icon-popover" role="dialog" aria-label="Ecosystem messages and invitations to contribute">
+  <div class="pop-header"><span>Praktan Express &amp; Ecosystem</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div id="praktanNextUnlock" style="font-size:11.5px;color:#fde68a;margin-bottom:6px;">Cycle 1 of 365 | Delivery completed</div>
+  <div id="ecosystem-ticker" class="ecosystem-ticker" style="margin-top:0;">
+    <span class="eco-tag" id="ecoTag">Global Centre</span>
+    <span class="eco-text" id="ecoText">Loading ecosystem message...</span>
+    <button type="button" class="eco-cta" id="ecoCtaBtn">Open Adults' Desk</button>
+    <div class="eco-controls">
+      <button type="button" class="eco-btn" id="ecoPrevBtn" aria-label="Previous ecosystem message">&#8249;</button>
+      <button type="button" class="eco-btn" id="ecoPauseBtn" aria-label="Pause or resume rotation">Pause</button>
+      <button type="button" class="eco-btn" id="ecoNextBtn" aria-label="Next ecosystem message">&#8250;</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+    <button type="button" class="btn btn-sm btn-gold" data-jump-tab="submit">Contribute (Adults' Desk)</button>
+    <button type="button" class="btn btn-sm btn-slate" data-jump-tab="builder">Toy Builder</button>
+    <button type="button" class="btn btn-sm btn-slate" data-jump-tab="comics">Kid Comics</button>
+  </div>
+</div>
+
+<!-- Popover 4: Translate (only populated on explicit intention) -->
+<div id="popTranslate" class="icon-popover" role="dialog" aria-label="Translate page">
+  <div class="pop-header"><span>Translate</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div id="google_translate_element"></div>
+</div>
+
+<!-- Orrery HUD (only shown in Orrery mode) -->
+<div id="orreryHud" role="region" aria-label="Chakra Orrery controls">
+  <span id="orreryDateReadout">2026-12-25 UTC | To-Scale AU</span>
+  <button type="button" id="orreryScaleBtn" class="eco-btn">Switch to Log View</button>
+  <button type="button" id="orreryPlayBtn" class="eco-btn">Pause</button>
+  <button type="button" id="orreryBackBtn" class="eco-cta">Back to Globe</button>
+</div>
+
+<!-- Intention Gate Modal -->
+<div id="intentionModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="intentionTitle">
+  <div class="intention-card">
+    <h3 id="intentionTitle">Confirm action</h3>
+    <p id="intentionBody">Proceed with this action?</p>
+    <div id="intentionDisclaimer" class="intention-disclaimer">Disclaimer: Contains AI. Under adult supervision only.</div>
+    <div class="intention-actions">
+      <button type="button" id="intentionCancelBtn" class="btn btn-slate btn-sm">Cancel</button>
+      <button type="button" id="intentionConfirmBtn" class="btn btn-gold btn-sm">Confirm &amp; Open</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-
+<script src="vendor/chakra-core.js"></script>
 <script src="config/stops-data.js"></script>
 <script src="js/app-config.js"></script>
 <script src="js/worlds-dome.js"></script>
+<script src="js/orrery-chakra.js"></script>
 <script src="js/map-2d.js"></script>
 <script src="js/quantum-waves.js"></script>
 <script src="js/ecosystem-ticker.js"></script>
 <script src="js/workshop.js"></script>
 <script src="js/main.js"></script>
-<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:"en",layout:google.translate.TranslateElement.InlineLayout.SIMPLE},"google_translate_element");}</script>
-<script async defer src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
