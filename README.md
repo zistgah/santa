@@ -5,6 +5,12 @@ Live global Santa Tracker and Open Toy Factory portal (Project ILM 76).
 - **Portal version:** `Zistgah_Santa_Tracker_FINAL_v3.0_index.html` (deployed as `index.html`)
 - **Size:** `164162` bytes
 - **SHA-256:** `92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54`
+- **Live URL:** https://zistgah.org/santa/
+- **First archive:** [Zistgah Live Santa Tracker Map & Open Toy Factory | Project ILM 76](https://archive.is/mGcIT)
+
+## Provenance & OpenTimestamps
+
+Checksums are recorded in [SHA256SUMS](SHA256SUMS), and OpenTimestamps proofs (`.ots`) are provided for `index.html`, `LICENSE`, `NOTICE`, `README.md`, and `SHA256SUMS`.
 
 ## Copyright and License
 
