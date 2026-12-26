@@ -50,12 +50,16 @@ for ref in re.findall(r'(?:src|href)="((?:config|css|js|vendor)/[^"]+)"', html):
     p = os.path.join(ROOT, ref)
     check(os.path.isfile(p), f'missing local asset referenced in index.html: {ref}')
 
-# 4. Chakra global export & zero Carto refs
+# 4. Chakra global export, 76-world Solar System catalog & zero Carto refs
 chakra_src = open(os.path.join(ROOT, 'vendor', 'chakra-core.js'), encoding='utf-8').read()
 check('root.Chakra = factory()' in chakra_src, 'vendor/chakra-core.js must export root.Chakra')
+solar_src = open(os.path.join(ROOT, 'config', 'solar-system-data.js'), encoding='utf-8').read()
+check('ZistgahSolarCatalog' in solar_src and '149597870.7' in solar_src, 'config/solar-system-data.js must export to-scale ZistgahSolarCatalog')
 orrery_src = open(os.path.join(ROOT, 'js', 'orrery-chakra.js'), encoding='utf-8').read()
 check('global.Chakra' in orrery_src, 'js/orrery-chakra.js must resolve global.Chakra')
+check('logarithmicDepthBuffer' in orrery_src, 'js/orrery-chakra.js must enable logarithmicDepthBuffer for true 1:1 scale')
 check('createCanvas2DOrrery' in orrery_src, 'js/orrery-chakra.js must keep 2D Canvas fallback')
+check('id="orreryBodySelect"' in html and 'id="craftSpeedSlider"' in html and 'id="craftFlyBtn"' in html, 'index.html missing 3D Sky View body selector or user-view craft controls')
 
 for dirpath, _, files in os.walk(ROOT):
     if '/.git' in dirpath or '\\.git' in dirpath or '/tmp' in dirpath or '/vendor' in dirpath:

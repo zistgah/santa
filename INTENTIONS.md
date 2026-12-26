@@ -75,3 +75,20 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 
 ## 13. Authentic project-ilm/chakra Orrery port (2026-12-26 14:09 IST)
 > add a proper version of the orrery please... read original chakra in detail.... don't bluff
+
+## 14. CHAKRA Sky View generalized to 3D To-Scale Solar System (all moons + asteroid belt) & superluminal craft (2026-12-26 14:21 IST)
+> no... no... and NOOOOOOOOO not done
+>
+> understand project-ilm/chakra in detail... then check its sky view...
+>
+> redo the santa tracker orrery... like the sky view but the solar system in 3D... all solar system bodies including all moons and the asteroid belt ... to scale...
+>
+> allow and solar system body to be selected, the sky view should change as such... 
+>
+> create a craft to travel through the solar system at any speed (even 100s of c)
+
+## 15. Clarification: craft is the user's first-person view (2026-12-26 14:26 IST)
+> craft means user's view!!!!!
+
+## 16. Release Carbon once main math is done & finish release (2026-12-26 14:52 IST)
+> if the main math is done then let go of carbon please

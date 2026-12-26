@@ -1150,23 +1150,125 @@ html, body {
 }
 .intention-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-/* Orrery HUD & Labels */
+/* Orrery HUD & Labels (v8.0 3D Solar System Sky View & First-Person User Craft Cockpit) */
 #orreryHud {
   display: none;
   position: fixed;
-  bottom: 14px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  background: rgba(2, 6, 23, 0.85);
-  border: 1px solid #38bdf8;
-  border-radius: 999px;
-  padding: 5px 12px;
+  gap: 5px;
+  width: max-content;
+  max-width: calc(100vw - 88px);
+  background: rgba(2, 6, 23, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 14px;
+  padding: 7px 11px;
   color: #f1f5f9;
-  font: 600 12px/1.2 system-ui, sans-serif;
+  font: 600 11.5px/1.2 system-ui, sans-serif;
   z-index: 640;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.orrery-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+#orreryBodySelect {
+  width: auto;
+  max-width: 225px;
+  background: #0f172a;
+  color: #fde68a;
+  border: 1px solid #38bdf8;
+  border-radius: 7px;
+  padding: 2px 7px;
+  font: 700 11.5px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+#craftSpeedSlider {
+  width: 96px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+.craft-hud-tag {
+  color: #7dd3fc;
+  font-weight: 800;
+  font-size: 11px;
   white-space: nowrap;
+}
+.craft-speed-pill {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.eco-btn.active {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #fff;
+}
+.chakra-body-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  background: rgba(5, 9, 20, 0.76);
+  border: 1px solid #5fe3ff;
+  color: #dce6f2;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font: 600 10px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, border-color 0.1s, background 0.1s;
+}
+.chakra-body-marker:hover, .chakra-body-marker.selected {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: rgba(15, 23, 42, 0.94);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  z-index: 12;
+}
+.craft-view-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.craft-view-reticle span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  background: rgba(253, 224, 71, 0.65);
+  border-radius: 50%;
+}
+@media (max-width: 720px) {
+  #orreryHud {
+    left: 60px;
+    right: 6px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    padding: 5px 7px;
+  }
+  #orreryBodySelect { max-width: 155px; }
+  #craftSpeedSlider { width: 72px; }
 }
 .orrery-label {
   position: absolute;

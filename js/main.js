@@ -171,8 +171,11 @@
         });
       }
       if (mode === 'orrery' && !orrery) {
+        populateOrreryBodySelect();
+        var urlParams = typeof URLSearchParams !== 'undefined' ? new URLSearchParams(global.location.search || '') : null;
+        var initBody = (urlParams && urlParams.get('body')) || (activeWorldId === 'moon' ? 'Moon' : (activeWorldId === 'mars' ? 'Mars' : 'Earth'));
         orrery = global.ZistgahChakraOrrery && global.ZistgahChakraOrrery.create(orreryHost, {
-          scaleMode: 'true'
+          initialBody: initBody
         });
         if (!orrery) {
           U.showToast('Could not start Orrery');
@@ -531,39 +534,130 @@
       });
     }
 
-    // Wire Authentic CHAKRA Orrery Controls (True Ellipses | Geared Cycles | 3D Space)
+    // Populate 76-Body Grouped Selector for CHAKRA 3D Solar System Sky View & User Craft
+    function populateOrreryBodySelect() {
+      var sel = document.getElementById('orreryBodySelect');
+      var CAT = global.ZistgahSolarCatalog;
+      if (!sel || !CAT || sel.options.length > 0) return;
+      var groups = {};
+      var order = [];
+      function add(def) {
+        var g = def.group || (def.parent ? (def.parent + ' Moons') : 'Solar System');
+        if (!groups[g]) { groups[g] = []; order.push(g); }
+        groups[g].push(def);
+      }
+      (CAT.PLANETS || []).forEach(add);
+      (CAT.MINOR_BODIES || []).forEach(add);
+      (CAT.MOONS || []).forEach(add);
+
+      order.forEach(function(gName) {
+        var og = document.createElement('optgroup');
+        og.label = gName + ' (' + groups[gName].length + ')';
+        groups[gName].forEach(function(d) {
+          var opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = (d.glyph ? d.glyph + ' ' : '') + d.name;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+      sel.value = 'Earth';
+    }
+
+    // Wire CHAKRA 3D Solar System Sky View & First-Person User Craft Controls
+    var orrBodySel = document.getElementById('orreryBodySelect');
+    var orrFlyBtn = document.getElementById('orreryFlyToBtn');
+    var orrHorBtn = document.getElementById('orreryHorizonBtn');
     var orrScaleBtn = document.getElementById('orreryScaleBtn');
+    var orrOrbitsBtn = document.getElementById('orreryOrbitsBtn');
+    var orrSkyBtn = document.getElementById('orrerySkyBtn');
     var orrPlayBtn = document.getElementById('orreryPlayBtn');
     var orrBackBtn = document.getElementById('orreryBackBtn');
-    var orrScaleMode = 'sqrt';
-    document.querySelectorAll('[data-orr-mode]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var m = b.getAttribute('data-orr-mode');
-        if (orrery && orrery.setMode) orrery.setMode(m);
-        document.querySelectorAll('[data-orr-mode]').forEach(function(x) {
-          x.style.background = x === b ? '#f59e0b' : '';
-          x.style.color = x === b ? '#111827' : '';
-        });
-      });
+    var orrFovSlider = document.getElementById('orreryFovSlider');
+    var orrFovLbl = document.getElementById('orreryFovLbl');
+    var almMinBtn = document.getElementById('chakraAlmanacMinBtn');
+    var almInner = document.getElementById('chakraAlmanacInner');
+
+    if (orrBodySel) orrBodySel.addEventListener('change', function() {
+      if (orrery && orrery.selectBody) orrery.selectBody(orrBodySel.value);
     });
+    if (orrFlyBtn) orrFlyBtn.addEventListener('click', function() {
+      if (orrery && orrery.flyToBody && orrBodySel) orrery.flyToBody(orrBodySel.value);
+    });
+    if (orrHorBtn) orrHorBtn.addEventListener('click', function() {
+      if (orrery && orrery.toggleHorizonMode) orrery.toggleHorizonMode();
+    });
+
+    var scaleSteps = [1, 50, 400];
+    var scaleIdx = 0;
     if (orrScaleBtn) orrScaleBtn.addEventListener('click', function() {
-      orrScaleMode = orrScaleMode === 'sqrt' ? 'true' : 'sqrt';
-      if (orrery) orrery.setScaleMode(orrScaleMode);
-      orrScaleBtn.textContent = orrScaleMode === 'sqrt' ? 'Scale: √AU' : 'Scale: 1:1 AU';
+      scaleIdx = (scaleIdx + 1) % scaleSteps.length;
+      var mult = scaleSteps[scaleIdx];
+      if (orrery && orrery.setBodyScale) orrery.setBodyScale(mult);
+      orrScaleBtn.textContent = mult === 1 ? 'Scale: 1× True' : ('Scale: ' + mult + '× Body');
+    });
+    if (orrOrbitsBtn) orrOrbitsBtn.addEventListener('click', function() {
+      if (!orrery || !orrery.setOrbitsVisible) return;
+      var next = !orrery.isOrbitsVisible();
+      orrery.setOrbitsVisible(next);
+      orrOrbitsBtn.classList.toggle('active', next);
+    });
+    if (orrSkyBtn) orrSkyBtn.addEventListener('click', function() {
+      if (!orrery || !orrery.setSkyLabelsVisible) return;
+      var next = !orrery.isSkyLabelsVisible();
+      orrery.setSkyLabelsVisible(next);
+      orrSkyBtn.classList.toggle('active', next);
     });
     if (orrPlayBtn) orrPlayBtn.addEventListener('click', function() {
       if (!orrery) return;
       var next = !orrery.isPlaying();
       orrery.setPlaying(next);
       orrPlayBtn.textContent = next ? 'Pause' : 'Play';
+      orrPlayBtn.classList.toggle('active', next);
+    });
+    if (orrFovSlider) orrFovSlider.addEventListener('input', function(e) {
+      var fv = parseFloat(e.target.value);
+      if (orrFovLbl) orrFovLbl.textContent = Math.round(fv) + '°';
+      if (orrery && orrery.setFov) orrery.setFov(fv);
+    });
+    if (almMinBtn && almInner) almMinBtn.addEventListener('click', function() {
+      var hidden = almInner.style.display === 'none';
+      almInner.style.display = hidden ? 'block' : 'none';
+      almMinBtn.textContent = hidden ? '−' : '+';
+      almMinBtn.setAttribute('aria-expanded', hidden ? 'true' : 'false');
     });
     if (orrBackBtn) orrBackBtn.addEventListener('click', function() { setViewMode('globe'); });
+
+    // First-person User Craft Flight Controls (0 to 1,000 c)
+    var craftFlyBtn = document.getElementById('craftFlyBtn');
+    var craftHaltBtn = document.getElementById('craftHaltBtn');
+    var craftRevBtn = document.getElementById('craftRevBtn');
+    var craftSpSlider = document.getElementById('craftSpeedSlider');
+    if (craftFlyBtn) craftFlyBtn.addEventListener('click', function() {
+      if (orrery && orrery.toggleCruise) orrery.toggleCruise(1);
+    });
+    if (craftRevBtn) craftRevBtn.addEventListener('click', function() {
+      if (orrery && orrery.toggleCruise) orrery.toggleCruise(-1);
+    });
+    if (craftHaltBtn) craftHaltBtn.addEventListener('click', function() {
+      if (orrery && orrery.haltCraft) orrery.haltCraft();
+    });
+    if (craftSpSlider) craftSpSlider.addEventListener('input', function(e) {
+      if (orrery && orrery.setSpeedC) orrery.setSpeedC(Math.pow(10, parseFloat(e.target.value)));
+    });
+    document.querySelectorAll('[data-speed-c]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var cVal = parseFloat(btn.getAttribute('data-speed-c'));
+        if (orrery && orrery.setSpeedC) orrery.setSpeedC(cVal);
+      });
+    });
+
     var orrSlider = document.getElementById('orreryEpochSlider');
     var orrToday = document.getElementById('orreryTodayBtn');
     if (orrSlider) orrSlider.addEventListener('input', function(e) {
       if (orrery && orrery.setDaysOffset) {
         orrery.setPlaying(false);
-        if (orrPlayBtn) orrPlayBtn.textContent = 'Play';
+        if (orrPlayBtn) { orrPlayBtn.textContent = 'Play'; orrPlayBtn.classList.remove('active'); }
         orrery.setDaysOffset(parseFloat(e.target.value));
       }
     });
@@ -626,6 +720,7 @@
 
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') { closeIntention(); closeAllPopovers(); return; }
+      if (activeView === 'orrery') return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
       if (e.key === 'ArrowRight') selectStop((currentStopIdx + 1) % STOPS.length, true);
       if (e.key === 'ArrowLeft') selectStop((currentStopIdx - 1 + STOPS.length) % STOPS.length, true);

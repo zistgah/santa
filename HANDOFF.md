@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2026 Abhishek Choudhary; SPDX-License-Identifier: GPL-3.0-only -->
 # Handoff for the next agent
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Immediate State (Start Here)
 - **Workspace:** `/shared/santa` (Windows: `\\wsl.localhost\Ubuntu\shared\santa`), branch `main`.
@@ -17,8 +17,9 @@ Updated: 2026-12-25
 4. `js/app-config.js` — `window.ZistgahUtils` (config loader, `escHtml`, `showToast`, `copySafe`, `getEffectiveNowMs`).
 5. `js/intention-gate.js` — `window.ZistgahIntentionGate` (reusable modal taking explicit user intention + disclaimer before opening bars or loading external assets).
 6. `js/globe-textures.js` — `window.ZistgahGlobeTextures` (100% offline `Chakra.COAST` Earth textures for Offline & Night Globes; on-demand Esri World Imagery reprojection; procedural Mah Moon & ZB Mars textures).
-7. `js/worlds-dome.js` — `window.ZistgahWorldsGlobe` (Three.js r128 3D Globe, `createZistgahDome` at all 35 stops, 197 Open Toy Factories, Mah & ZB worlds, on-demand orbital satellites).
-8. `js/orrery-chakra.js` — `window.ZistgahChakraOrrery` (To-Scale AU & Log-View Solar System Orrery with Sun, 8 planets, Moon/Mah, `Chakra.STARS`, constellations, plus 2D Canvas fallback).
+7. `js/worlds-dome.js` — `window.ZistgahWorldsGlobe` (Three.js r128 3D Globe, `createZistgahDome` at all 35 stops, 197 Open Toy Factories, Mah & ZB worlds, on-demand orbital satellites & real ADS-B aircraft).
+8. `config/solar-system-data.js` — `window.ZistgahSolarCatalog` (76 selectable 1:1 to-scale Solar System bodies: Sun, 8 planets, 5 dwarf planets, 9 asteroids/centaurs, 53 moons, plus `CONST_FIGS` and craft speed presets).
+9. `js/orrery-chakra.js` — `window.ZistgahChakraOrrery` (CHAKRA 3D To-Scale Solar System Sky View & First-Person User-View Superluminal Craft `0..1000 c` with 64-bit camera-relative origin shifting, dynamic near-plane `logarithmicDepthBuffer`, 5,000 Main Belt + Trojan asteroids, 1,500 Kuiper Belt bodies, `Chakra.STARS` + 27 Nakṣatras + 12 Rāśis + Rāhu/Ketu + 10-calendar observatory, plus 2D Canvas fallback).
 9. `js/map-2d.js` — `window.ZistgahMap2D` (Leaflet 2D map adapter with domes at every stop and on-demand Satellite layer).
 10. `js/quantum-waves.js` — `window.ZistgahQuantumWaves` (Quantum Tumtum superposition & Praktan Express LCE wagon bar).
 11. `js/ecosystem-ticker.js` — `window.ZistgahEcosystemTicker` (rotating zero-PII ecosystem messages & contribution invitations).
