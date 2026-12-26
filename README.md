@@ -2,7 +2,7 @@
 
 Live global **3D Satellite Earth Globe** with **`zistgah/dome`** geodesic habitats at every stop (35 meridians, 197 Open Toy Factories), **Mah (`Zistgah-e-Mahtab`, Moon)**, and **ZB (`Zistgah-e-Bahram`, Mars)** (Project ILM 76).
 
-- **Current version:** `2026.12.25-v7.0` (exact ray-sphere Mah/ZB label occlusion, true orbital planes with clean planet gap, 3D/2D airplane silhouettes with flight paths + dead-reckoning + 60s auto-refresh, full CHAKRA 10-calendar/Panchanga/Rashi/epoch-scrub observatory, localized Zistgah Dome entry mapping to real `project-ilm` language sites, NASA GIBS + IMD + Open-Meteo weather/AQI, and hash-chained `provenance/ledger.jsonl`)
+- **Current version:** `2026.12.26-v7.1` (authentic `project-ilm/chakra` Orrery ported directly from `src/chakra-ui.js`: True Keplerian Ellipses with perihelion/aphelion AU & √AU/1:1 AU scale, Draggable Geared Cycles + Coupled Σ Waveform, 3D Space View with `Chakra.STARS` & constellations, 10-calendar/Panchanga observatory, plus 3D Globe AZ/Mah/ZB, 300 real ADS-B aircraft, NASA GIBS + IMD + Open-Meteo, localized AZ domes → 76 `project-ilm` sites, and hash-chained `provenance/ledger.jsonl`)
 - **Initial canonical build:** `Zistgah_Santa_Tracker_FINAL_v3.0_index.html` (`164162` bytes, SHA-256 `92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54`)
 - **Live URL:** https://zistgah.org/santa/
 - **First archive:** [Zistgah Live Santa Tracker Map & Open Toy Factory | Project ILM 76](https://archive.is/mGcIT)

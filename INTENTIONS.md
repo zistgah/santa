@@ -72,3 +72,6 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 > are you provenancing my prompts????? your responses????
 >
 > do all that
+
+## 13. Authentic project-ilm/chakra Orrery port (2026-12-26 14:09 IST)
+> add a proper version of the orrery please... read original chakra in detail.... don't bluff

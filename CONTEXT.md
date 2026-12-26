@@ -7,7 +7,7 @@ Updated: 2026-12-25
 - **Repository:** `https://github.com/zistgah/santa` (local path `/shared/santa`, Windows `\\wsl.localhost\Ubuntu\shared\santa`), branch `main`.
 - **Live URL:** `https://zistgah.org/santa/` (GitHub Pages legacy build from `main` `/`).
 - **First Public Archive:** [Zistgah Live Santa Tracker Map & Open Toy Factory | Project ILM 76](https://archive.is/mGcIT)
-- **Current Version:** `2026.12.25-v7.0`
+- **Current Version:** `2026.12.26-v7.1`
 - **Initial Canonical Build:** `Zistgah_Santa_Tracker_FINAL_v3.0_index.html` (`164162` bytes, SHA-256 `92f047171b7cd0e235b7317ec0f84fa37b9f69b150fc87da9eb6626be9acce54`).
 
 ## Release Progression

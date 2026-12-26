@@ -531,22 +531,25 @@
       });
     }
 
-    // Wire Orrery Controls
+    // Wire Authentic CHAKRA Orrery Controls (True Ellipses | Geared Cycles | 3D Space)
     var orrScaleBtn = document.getElementById('orreryScaleBtn');
-    var orrSkyBtn = document.getElementById('orrerySkyBtn');
     var orrPlayBtn = document.getElementById('orreryPlayBtn');
     var orrBackBtn = document.getElementById('orreryBackBtn');
-    var orrScaleMode = 'true';
-    if (orrScaleBtn) orrScaleBtn.addEventListener('click', function() {
-      orrScaleMode = orrScaleMode === 'true' ? 'log' : 'true';
-      if (orrery) orrery.setScaleMode(orrScaleMode);
-      orrScaleBtn.textContent = orrScaleMode === 'true' ? 'Switch to Log View' : 'Switch to True AU';
+    var orrScaleMode = 'sqrt';
+    document.querySelectorAll('[data-orr-mode]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var m = b.getAttribute('data-orr-mode');
+        if (orrery && orrery.setMode) orrery.setMode(m);
+        document.querySelectorAll('[data-orr-mode]').forEach(function(x) {
+          x.style.background = x === b ? '#f59e0b' : '';
+          x.style.color = x === b ? '#111827' : '';
+        });
+      });
     });
-    if (orrSkyBtn) orrSkyBtn.addEventListener('click', function() {
-      if (!orrery || !orrery.setSkyLabelsVisible) return;
-      var next = !orrery.isSkyLabelsVisible();
-      orrery.setSkyLabelsVisible(next);
-      orrSkyBtn.textContent = next ? 'Sky Labels: On' : 'Sky Labels: Off';
+    if (orrScaleBtn) orrScaleBtn.addEventListener('click', function() {
+      orrScaleMode = orrScaleMode === 'sqrt' ? 'true' : 'sqrt';
+      if (orrery) orrery.setScaleMode(orrScaleMode);
+      orrScaleBtn.textContent = orrScaleMode === 'sqrt' ? 'Scale: √AU' : 'Scale: 1:1 AU';
     });
     if (orrPlayBtn) orrPlayBtn.addEventListener('click', function() {
       if (!orrery) return;
