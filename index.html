@@ -28,7 +28,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v6.2",
+  "version": "2026.12.25-v6.3",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -703,18 +703,28 @@ So? 100s:Billions?</pre>
   <div id="google_translate_element"></div>
 </div>
 
-<!-- Popover 5: Live IMD Weather Satellite, Real Satellites & Real Flights (collapsed by default) -->
-<div id="popLive" class="icon-popover" role="dialog" aria-label="IMD Weather Satellite, Real Satellites, and Live Flights">
-  <div class="pop-header"><span>IMD Weather Sat · Real Satellites · Flights</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
-  <div style="font-size:11.5px;color:#94a3b8;margin-bottom:6px;">Real live external feeds (loaded only after your single confirmation):</div>
+<!-- Popover 5: Live Weather Satellites (NASA GIBS, IMD INSAT-3D, RainViewer), Local Weather/AQI, Real Satellites & Real Flights -->
+<div id="popLive" class="icon-popover" role="dialog" aria-label="Open-Access Weather Satellites, Local Weather/AQI, Real Satellites, and Live Flights">
+  <div class="pop-header"><span>Open Weather Sats · AQI · Flights</span><button type="button" class="pop-close" data-close-pop>Close</button></div>
+  <div id="localWeatherCard" style="background:rgba(2,6,23,0.72);border:1px solid #38bdf8;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:11.5px;line-height:1.45;">
+    <div style="font-weight:800;color:#fde68a;" id="localWeatherCity">Active Stop Weather &amp; Air Quality (Open-Meteo)</div>
+    <div id="localWeatherStats" style="color:#e2e8f0;">Loading live temperature, wind, rainfall, US AQI, PM2.5 &amp; UV...</div>
+  </div>
+  <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Global Open-Access Satellite Weather Layers (NASA GIBS &amp; RainViewer):</div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+    <button type="button" class="eco-btn" data-gibs="truecolor">NASA True Color</button>
+    <button type="button" class="eco-btn" data-gibs="rain">NASA IMERG Rain</button>
+    <button type="button" class="eco-btn" data-gibs="sst">NASA Ocean Temp</button>
+    <button type="button" class="eco-btn" id="liveCloudsBtn">RainViewer IR Clouds</button>
+    <button type="button" class="eco-btn" id="liveClearOverlayBtn">Clear Overlay</button>
+  </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
     <button type="button" class="btn btn-sm btn-gold" id="liveEsriBtn">Esri Satellite Earth</button>
-    <button type="button" class="btn btn-sm btn-slate" id="liveCloudsBtn">Global IR Clouds</button>
     <button type="button" class="btn btn-sm btn-slate" id="liveSatsBtn">Real Satellites</button>
     <button type="button" class="btn btn-sm btn-slate" id="liveFlightsBtn">Real Flights</button>
   </div>
-  <div id="liveSatStatus" style="font-size:11px;color:#7dd3fc;margin-bottom:4px;">Satellites: click Real Satellites to fetch ISS (wheretheiss.at) + INSAT-3D/NOAA (CelesTrak NORAD GP)</div>
-  <div id="liveFlightStatus" style="font-size:11px;color:#fde68a;margin-bottom:8px;">Flights: click Real Flights to fetch live ADS-B aircraft around the active stop</div>
+  <div id="liveSatStatus" style="font-size:11px;color:#7dd3fc;margin-bottom:4px;">Satellites: ISS (wheretheiss.at) + INSAT-3D/NOAA (CelesTrak NORAD GP)</div>
+  <div id="liveFlightStatus" style="font-size:11px;color:#fde68a;margin-bottom:8px;">Flights: 300 real ADS-B aircraft (api.adsb.lol)</div>
   <div style="border-top:1px solid #334155;padding-top:8px;margin-top:4px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
       <strong style="font-size:12px;color:#6ee7b7;">IMD Mausam INSAT-3D (Live)</strong>

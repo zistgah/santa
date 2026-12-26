@@ -210,9 +210,136 @@
       });
   }
 
+  // Verified open-access NASA GIBS WMTS layers (HTTP 200, CORS *, zero API key)
+  function getGibsDateStr(daysAgo) {
+    var d = new Date(Date.now() - (daysAgo || 2) * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  var NASA_GIBS_LAYERS = {
+    truecolor: {
+      label: 'NASA NOAA-20 True Color',
+      layer: 'VIIRS_NOAA20_CorrectedReflectance_TrueColor',
+      matrix: 'GoogleMapsCompatible_Level9',
+      ext: 'jpg',
+      opacity: 0.92,
+      attribution: 'NASA GIBS / VIIRS NOAA-20'
+    },
+    rain: {
+      label: 'NASA IMERG Rainfall',
+      layer: 'IMERG_Precipitation_Rate',
+      matrix: 'GoogleMapsCompatible_Level6',
+      ext: 'png',
+      opacity: 0.78,
+      attribution: 'NASA GIBS / GPM IMERG Precipitation'
+    },
+    sst: {
+      label: 'NASA Sea Surface Temp',
+      layer: 'GHRSST_L4_MUR_Sea_Surface_Temperature',
+      matrix: 'GoogleMapsCompatible_Level7',
+      ext: 'png',
+      opacity: 0.78,
+      attribution: 'NASA GIBS / GHRSST MUR SST'
+    }
+  };
+
+  function getNasaGibsTileTemplate(key) {
+    var cfg = NASA_GIBS_LAYERS[key];
+    if (!cfg) return null;
+    var dt = getGibsDateStr(2);
+    return 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/' + cfg.layer + '/default/' + dt + '/' + cfg.matrix + '/{z}/{y}/{x}.' + cfg.ext;
+  }
+
+  /**
+   * Stitch z=2 NASA GIBS WMTS tiles and reproject Web Mercator -> Equirectangular for the 3D Globe.
+   */
+  function loadNasaGibsGlobeTexture(key, onReady, onError) {
+    var tpl = getNasaGibsTileTemplate(key);
+    var cfg = NASA_GIBS_LAYERS[key];
+    if (!tpl || !cfg) { if (onError) onError('Unknown GIBS layer'); return; }
+
+    var z = 2, n = 4, ts = 256, outW = 1024, outH = 512;
+    var merc = document.createElement('canvas');
+    merc.width = n * ts; merc.height = n * ts;
+    var mCtx = merc.getContext('2d');
+    var done = 0, ok = 0, total = n * n;
+
+    function finish() {
+      if (ok === 0) { if (onError) onError('No GIBS tiles loaded'); return; }
+      try {
+        var eq = document.createElement('canvas');
+        eq.width = outW; eq.height = outH;
+        var eCtx = eq.getContext('2d');
+        var src = mCtx.getImageData(0, 0, merc.width, merc.height);
+        var dst = eCtx.createImageData(outW, outH);
+        var maxLat = 85.05112878 * DEG;
+        for (var y = 0; y < outH; y++) {
+          var lat = (Math.PI / 2) - (y / (outH - 1)) * Math.PI;
+          var cl = Math.max(-maxLat, Math.min(maxLat, lat));
+          var my = (1 - Math.log(Math.tan(cl) + 1 / Math.cos(cl)) / Math.PI) / 2;
+          var sy = Math.min(merc.height - 1, Math.max(0, Math.floor(my * (merc.height - 1))));
+          for (var x = 0; x < outW; x++) {
+            var si = (sy * merc.width + x) * 4;
+            var di = (y * outW + x) * 4;
+            dst.data[di] = src.data[si];
+            dst.data[di + 1] = src.data[si + 1];
+            dst.data[di + 2] = src.data[si + 2];
+            dst.data[di + 3] = cfg.ext === 'png' ? Math.round(src.data[si + 3] * 0.85) : 235;
+          }
+        }
+        eCtx.putImageData(dst, 0, 0);
+        var tex = new THREE.CanvasTexture(eq);
+        tex.needsUpdate = true;
+        if (onReady) onReady(tex, cfg);
+      } catch (e) {
+        if (onError) onError(String(e));
+      }
+    }
+
+    for (var tx = 0; tx < n; tx++) {
+      for (var ty = 0; ty < n; ty++) {
+        (function(ix, iy) {
+          var img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function() { mCtx.drawImage(img, ix * ts, iy * ts, ts, ts); ok++; done++; if (done === total) finish(); };
+          img.onerror = function() { done++; if (done === total) finish(); };
+          img.src = tpl.replace('{z}', z).replace('{y}', iy).replace('{x}', ix);
+        })(tx, ty);
+      }
+    }
+  }
+
+  /**
+   * Fetch live local weather + Air Quality (Open-Meteo, CORS *, zero API key) for any lat/lng.
+   */
+  function fetchLocalWeatherAndAqi(lat, lng) {
+    var wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lng.toFixed(3) + '&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m';
+    var aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat.toFixed(3) + '&longitude=' + lng.toFixed(3) + '&current=us_aqi,pm2_5,uv_index';
+    return Promise.all([
+      fetch(wUrl, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+      fetch(aUrl, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+    ]).then(function(res) {
+      var w = res[0] && res[0].current ? res[0].current : null;
+      var a = res[1] && res[1].current ? res[1].current : null;
+      return {
+        tempC: w ? w.temperature_2m : null,
+        humidity: w ? w.relative_humidity_2m : null,
+        rainMm: w ? w.precipitation : null,
+        windKmh: w ? w.wind_speed_10m : null,
+        aqi: a ? a.us_aqi : null,
+        pm25: a ? a.pm2_5 : null,
+        uv: a ? a.uv_index : null
+      };
+    });
+  }
+
   global.ZistgahLiveFeeds = {
     IMD_PRODUCTS: IMD_PRODUCTS,
     IMD_BOUNDS: IMD_BOUNDS,
+    NASA_GIBS_LAYERS: NASA_GIBS_LAYERS,
+    getNasaGibsTileTemplate: getNasaGibsTileTemplate,
+    loadNasaGibsGlobeTexture: loadNasaGibsGlobeTexture,
+    fetchLocalWeatherAndAqi: fetchLocalWeatherAndAqi,
     fetchLiveISS: fetchLiveISS,
     fetchRealWeatherSatellites: fetchRealWeatherSatellites,
     loadRainViewerIRCloudTexture: loadRainViewerIRCloudTexture,

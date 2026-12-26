@@ -130,6 +130,9 @@
       if (typeof global.recordTumtumObservation === 'function') {
         global.recordTumtumObservation(currentStopIdx, false);
       }
+      if (externalConsentGiven && fly) {
+        refreshLocalWeather();
+      }
     }
 
     // --- View Switcher: 3D Globe (default) | 2D Map | Chakra Orrery ---
@@ -266,10 +269,49 @@
       });
     }
 
+    function refreshLocalWeather() {
+      var F = global.ZistgahLiveFeeds;
+      var cityEl = document.getElementById('localWeatherCity');
+      var statsEl = document.getElementById('localWeatherStats');
+      var st = STOPS[currentStopIdx];
+      if (!F || !st || !statsEl) return;
+      if (cityEl) cityEl.textContent = st.name + ' — Live Weather & Air Quality (Open-Meteo)';
+      statsEl.textContent = 'Fetching live weather & AQI...';
+      F.fetchLocalWeatherAndAqi(st.lat, st.lng).then(function(w) {
+        var parts = [];
+        if (w.tempC !== null) parts.push('Temp: ' + w.tempC + ' °C');
+        if (w.humidity !== null) parts.push('RH: ' + w.humidity + '%');
+        if (w.windKmh !== null) parts.push('Wind: ' + w.windKmh + ' km/h');
+        if (w.rainMm !== null) parts.push('Rain: ' + w.rainMm + ' mm');
+        if (w.aqi !== null) parts.push('US AQI: ' + w.aqi);
+        if (w.pm25 !== null) parts.push('PM2.5: ' + w.pm25 + ' µg/m³');
+        if (w.uv !== null) parts.push('UV: ' + w.uv);
+        statsEl.textContent = parts.length ? parts.join(' · ') : 'Weather telemetry unavailable for this stop.';
+      });
+    }
+
+    function applyNasaGibsLayer(key) {
+      var F = global.ZistgahLiveFeeds;
+      if (!F) return;
+      var cfg = F.NASA_GIBS_LAYERS[key];
+      if (!cfg) return;
+      U.showToast('Loading ' + cfg.label + '...');
+      if (globe && globe.setWeatherCloudTexture) {
+        F.loadNasaGibsGlobeTexture(key, function(tex) {
+          globe.setWeatherCloudTexture(tex);
+          U.showToast('Applied ' + cfg.label + ' on 3D Globe');
+        });
+      }
+      if (map2d && map2d.setWeatherTileOverlay) {
+        map2d.setWeatherTileOverlay(F.getNasaGibsTileTemplate(key), { opacity: cfg.opacity, attribution: cfg.attribution });
+      }
+    }
+
     function requestSatelliteData() {
       ensureExternalConsent(function() {
         togglePopover('popLive', document.getElementById('dockSatBtn'));
         loadImdImage(activeImdChannel);
+        refreshLocalWeather();
         if (globe) globe.enableSatelliteData();
         if (map2d) map2d.setLayer('satellite');
         refreshRealSatellites();
@@ -436,6 +478,16 @@
           U.showToast('Loaded live RainViewer Global IR weather clouds');
         });
       }
+    });
+    document.querySelectorAll('[data-gibs]').forEach(function(b) {
+      b.addEventListener('click', function() { applyNasaGibsLayer(b.getAttribute('data-gibs')); });
+    });
+    var clearOvBtn = document.getElementById('liveClearOverlayBtn');
+    if (clearOvBtn) clearOvBtn.addEventListener('click', function() {
+      if (globe && globe.setWeatherCloudTexture) globe.setWeatherCloudTexture(null);
+      if (map2d && map2d.setWeatherTileOverlay) map2d.setWeatherTileOverlay(null);
+      if (map2d && map2d.setImdOverlay) map2d.setImdOverlay(null);
+      U.showToast('Cleared weather overlays');
     });
     var liveSatsBtn = document.getElementById('liveSatsBtn');
     if (liveSatsBtn) liveSatsBtn.addEventListener('click', refreshRealSatellites);

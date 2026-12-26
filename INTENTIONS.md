@@ -50,3 +50,8 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 > shoreline is not properly mapped when overlaying imd images
 >
 > and aircraft data.... you created a joke????? open from link below????
+
+## 11. Additional open-access satellite weather & practical data (2026-12-26 05:39 IST)
+> other open access sattelite weather data... ??? add those in
+>
+> think of making it useful

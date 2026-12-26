@@ -108,7 +108,19 @@
     var realSatLayer = L.layerGroup().addTo(map);
     var realFlightLayer = L.layerGroup().addTo(map);
     var imdOverlay = null;
+    var weatherTileOverlay = null;
     var quantumMeridianEnabled = true;
+
+    function setWeatherTileOverlay(tpl, opts) {
+      if (weatherTileOverlay) { map.removeLayer(weatherTileOverlay); weatherTileOverlay = null; }
+      if (!tpl) return;
+      opts = opts || {};
+      weatherTileOverlay = L.tileLayer(tpl, {
+        maxZoom: 9,
+        opacity: typeof opts.opacity === 'number' ? opts.opacity : 0.78,
+        attribution: opts.attribution || 'NASA GIBS'
+      }).addTo(map);
+    }
 
     function setImdOverlay(url, bounds) {
       if (imdOverlay) { map.removeLayer(imdOverlay); imdOverlay = null; }
@@ -197,6 +209,7 @@
         activeTileLayer = TILE_LAYERS[key].addTo(map);
       },
       setImdOverlay: setImdOverlay,
+      setWeatherTileOverlay: setWeatherTileOverlay,
       setRealSatellites: setRealSatellites,
       setRealFlights: setRealFlights,
       setQuantumMeridianMode: function(enabled) {
