@@ -17,6 +17,7 @@
     var satelliteApproved = false;
     var activeImdChannel = 'ir1';
     var satRefreshTimer = null;
+    var flightRefreshTimer = null;
     var activeLayer = ZCFG.default_layer || 'satellite';
     var activeView = ZCFG.default_view || 'globe';
     var activeWorldId = 'earth';
@@ -148,7 +149,10 @@
           worlds: worlds,
           defaultLayer: activeLayer,
           autoLoadSatellite: satelliteApproved,
-          onSelectStop: function(i) { selectStop(i, true); },
+          onSelectStop: function(i) {
+            selectStop(i, true);
+            if (global.ZistgahDomePortal && STOPS[i]) global.ZistgahDomePortal.openDomeForStop(STOPS[i]);
+          },
           onSelectWorld: onSelectWorld
         });
         if (!globe) {
@@ -180,6 +184,8 @@
 
       var orreryControls = document.getElementById('orreryHud');
       if (orreryControls) orreryControls.style.display = mode === 'orrery' ? 'flex' : 'none';
+      var chakraCard = document.getElementById('chakraAlmanacCard');
+      if (chakraCard) chakraCard.style.display = mode === 'orrery' ? 'block' : 'none';
       var wavePill = document.getElementById('liveWavePill');
       if (wavePill) wavePill.style.display = mode === 'orrery' ? 'none' : 'flex';
 
@@ -323,6 +329,9 @@
         }
         if (!satRefreshTimer) {
           satRefreshTimer = global.setInterval(refreshRealSatellites, 20000);
+        }
+        if (!flightRefreshTimer) {
+          flightRefreshTimer = global.setInterval(refreshRealFlights, 60000);
         }
       });
     }
@@ -546,6 +555,20 @@
       orrPlayBtn.textContent = next ? 'Pause' : 'Play';
     });
     if (orrBackBtn) orrBackBtn.addEventListener('click', function() { setViewMode('globe'); });
+    var orrSlider = document.getElementById('orreryEpochSlider');
+    var orrToday = document.getElementById('orreryTodayBtn');
+    if (orrSlider) orrSlider.addEventListener('input', function(e) {
+      if (orrery && orrery.setDaysOffset) {
+        orrery.setPlaying(false);
+        if (orrPlayBtn) orrPlayBtn.textContent = 'Play';
+        orrery.setDaysOffset(parseFloat(e.target.value));
+      }
+    });
+    if (orrToday) orrToday.addEventListener('click', function() {
+      if (orrSlider) orrSlider.value = '0';
+      if (orrery && orrery.resetEpoch) orrery.resetEpoch();
+    });
+    if (global.ZistgahDomePortal) global.ZistgahDomePortal.init();
 
     // Wire Live Wave Pill Quick Controls & Viral Share / Postcard
     function currentShareState() {

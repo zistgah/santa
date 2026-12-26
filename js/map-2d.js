@@ -148,9 +148,30 @@
     function setRealFlights(flights) {
       realFlightLayer.clearLayers();
       if (!Array.isArray(flights)) return;
+      var DEG = Math.PI / 180;
       flights.forEach(function(fl) {
-        var m = L.circleMarker([fl.lat, fl.lng], { radius: 4, color: '#f59e0b', fillColor: '#fde047', fillOpacity: 0.95, weight: 1 });
-        if (m.bindTooltip) m.bindTooltip('Flight ' + fl.callsign + ' (' + Math.round(fl.altM) + ' m · ' + fl.source + ')', { direction: 'top' });
+        var hdg = Number(fl.heading || 0);
+        var hRad = hdg * DEG;
+        var cosLat = Math.max(0.2, Math.cos(fl.lat * DEG));
+        var dBack = 0.85, dFwd = 0.55;
+        var pBack = [fl.lat - dBack * Math.cos(hRad), fl.lng - (dBack * Math.sin(hRad)) / cosLat];
+        var pCur = [fl.lat, fl.lng];
+        var pFwd = [fl.lat + dFwd * Math.cos(hRad), fl.lng + (dFwd * Math.sin(hRad)) / cosLat];
+
+        // Flight track path
+        L.polyline([pBack, pCur, pFwd], { color: '#fbbf24', weight: 1.5, opacity: 0.55, dashArray: '3 4' }).addTo(realFlightLayer);
+
+        // Crisp SVG jet airplane silhouette rotated to exact heading
+        var svgHtml = '<div style="transform:rotate(' + Math.round(hdg) + 'deg);width:18px;height:18px;display:flex;align-items:center;justify-content:center;">'
+          + '<svg viewBox="0 0 24 24" width="16" height="16" fill="#fde047" stroke="#0f172a" stroke-width="1.2">'
+          + '<path d="M12 2L14 9L21 13V15L14 13.5L13.5 19L16 21V22L12 20.8L8 22V21L10.5 19L10 13.5L3 15V13L10 9L12 2Z"/></svg></div>';
+        var planeIcon = L.divIcon({ className: 'flight-svg-wrap', html: svgHtml, iconSize: [18, 18], iconAnchor: [9, 9] });
+        var m = L.marker(pCur, { icon: planeIcon, zIndexOffset: 900 });
+        var altFt = Math.round((fl.altM || 0) * 3.28084);
+        var kts = Math.round((fl.velMs || 0) * 1.94384);
+        if (m.bindTooltip) {
+          m.bindTooltip(fl.callsign + (fl.type ? (' (' + fl.type + ')') : '') + ' · ' + altFt.toLocaleString() + ' ft · ' + kts + ' kt · HDG ' + Math.round(hdg) + '°', { direction: 'top' });
+        }
         m.addTo(realFlightLayer);
       });
     }

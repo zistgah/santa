@@ -55,3 +55,20 @@ This file records the human prompts that define and steer `zistgah/santa` in chr
 > other open access sattelite weather data... ??? add those in
 >
 > think of making it useful
+
+## 12. Mah/ZB label occlusion, true orbital planes, real aircraft shapes/paths/auto-update, proper Chakra integration, localized AZ dome -> project-ilm sites, and full prompt+response provenance (2026-12-26 05:53 IST)
+> the mah zb labels are not in proper z order... not vanishing behind az when mah or zb goes behind
+>
+> also when the orbit passes through mars zb is seen as floating in space.... rethink and fix
+>
+> and the aircarft overlays are not even looking like aircrafts!!!! there's no auto update!!!!! no flight path etc
+>
+> and you made a joke of chakra!!!! integrate properly
+>
+> for the domes on AZ right map to existing project-ilm language sites... first enter dome with localization then
+>
+> ....
+>
+> are you provenancing my prompts????? your responses????
+>
+> do all that

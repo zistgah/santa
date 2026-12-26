@@ -212,17 +212,92 @@
       });
     }
 
-    function setRealFlights(flights) {
+    /**
+     * Build a real 3D jet airplane silhouette (fuselage + swept wings + tailfin) oriented tangent to Earth
+     * and rotated to true compass heading (degrees clockwise from North).
+     */
+    function create3DAirplaneMesh(lat, lng, altR, headingDeg) {
+      var g = new THREE.Group();
+      var bodyMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      var wingMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+      // Fuselage along +Z (North in local tangent frame before heading rotation)
+      var fuse = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.036), bodyMat);
+      g.add(fuse);
+      // Swept main wings along X
+      var wings = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.003, 0.010), wingMat);
+      wings.position.z = -0.002;
+      g.add(wings);
+      // Tail stabilizer
+      var tail = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.003, 0.006), bodyMat);
+      tail.position.z = -0.015;
+      g.add(tail);
+
+      // Build local ENU tangent basis at (lat, lng)
+      var pos = latLngToVec3(lat, lng, EARTH_R * altR);
+      var up = pos.clone().normalize();
+      var northPole = new THREE.Vector3(0, 1, 0);
+      var east = new THREE.Vector3().crossVectors(northPole, up);
+      if (east.lengthSq() < 1e-6) east.set(1, 0, 0);
+      east.normalize();
+      var north = new THREE.Vector3().crossVectors(up, east).normalize();
+
+      var basis = new THREE.Matrix4().makeBasis(east, up, north);
+      g.position.copy(pos);
+      g.quaternion.setFromRotationMatrix(basis);
+      // Rotate around local Up (+Y) by -headingDeg (clockwise from North)
+      var rotY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(headingDeg || 0) * DEG);
+      g.quaternion.multiply(rotY);
+      return g;
+    }
+
+    var liveFlightsState = [];
+    var lastFlightTickMs = Date.now();
+
+    function renderFlights3D() {
       while (realFlightGroup.children.length > 0) realFlightGroup.remove(realFlightGroup.children[0]);
-      if (!Array.isArray(flights) || !flights.length) return;
-      var fGeo = new THREE.ConeGeometry(0.012, 0.032, 4);
-      var fMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-      flights.forEach(function(fl) {
-        var fm = new THREE.Mesh(fGeo, fMat);
-        fm.position.copy(latLngToVec3(fl.lat, fl.lng, EARTH_R * 1.024));
-        fm.lookAt(0, 0, 0);
-        realFlightGroup.add(fm);
+      if (!liveFlightsState.length) return;
+      var pathMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 });
+      liveFlightsState.forEach(function(fl) {
+        var altR = 1.022 + Math.min(0.015, (fl.altM || 10000) / 1000000);
+        var plane = create3DAirplaneMesh(fl.lat, fl.lng, altR, fl.heading);
+        realFlightGroup.add(plane);
+
+        // Short geodesic flight-path trail behind and vector ahead
+        var hRad = (fl.heading || 0) * DEG;
+        var dDeg = 1.4;
+        var cosLat = Math.max(0.2, Math.cos(fl.lat * DEG));
+        var backLat = fl.lat - dDeg * Math.cos(hRad);
+        var backLng = fl.lng - (dDeg * Math.sin(hRad)) / cosLat;
+        var fwdLat = fl.lat + dDeg * 0.65 * Math.cos(hRad);
+        var fwdLng = fl.lng + (dDeg * 0.65 * Math.sin(hRad)) / cosLat;
+        var pBack = latLngToVec3(backLat, backLng, EARTH_R * altR);
+        var pCur = latLngToVec3(fl.lat, fl.lng, EARTH_R * altR);
+        var pFwd = latLngToVec3(fwdLat, fwdLng, EARTH_R * altR);
+        realFlightGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pBack, pCur, pFwd]), pathMat));
       });
+    }
+
+    function setRealFlights(flights) {
+      liveFlightsState = Array.isArray(flights) ? flights.map(function(f) { return Object.assign({}, f); }) : [];
+      lastFlightTickMs = Date.now();
+      renderFlights3D();
+    }
+
+    function stepFlightsDeadReckon() {
+      if (!liveFlightsState.length) return;
+      var now = Date.now();
+      var dtSec = Math.min(10, (now - lastFlightTickMs) / 1000);
+      if (dtSec < 1.8) return;
+      lastFlightTickMs = now;
+      liveFlightsState.forEach(function(fl) {
+        var v = fl.velMs || 220; // m/s
+        var hRad = (fl.heading || 0) * DEG;
+        var dDeg = (v * dtSec) / 111320;
+        fl.lat = Math.max(-84, Math.min(84, fl.lat + dDeg * Math.cos(hRad)));
+        fl.lng = ((fl.lng + (dDeg * Math.sin(hRad)) / Math.max(0.2, Math.cos(fl.lat * DEG)) + 540) % 360) - 180;
+      });
+      renderFlights3D();
     }
 
     function setLayer(mode, allowExternalFetch) {
@@ -321,30 +396,55 @@
     scene.add(meteorLine);
     var meteorT = 0;
 
-    // --- Mah (Zistgah-e-Mahtab, Moon) & ZB (Zistgah-e-Bahram, Mars) ---
+    // --- Mah (Zistgah-e-Mahtab, Moon) & ZB (Zistgah-e-Bahram, Mars) on TRUE Orbital Planes ---
     var worldGroups = { earth: earthGroup };
     var worldMeta = {};
     var worldLabels = {};
+    var worldRadii = { earth: EARTH_R };
+    var worldOrbits = [];
 
     worlds.forEach(function(w) {
       worldMeta[w.id] = w;
       if (w.id === 'earth') return;
 
-      var posArr = w.at || (w.id === 'moon' ? [2.25, 0.55, -0.45] : [-2.65, 0.25, -1.15]);
-      var wr = w.r || (w.id === 'moon' ? 0.27 : 0.42);
-      var wg = new THREE.Group();
-      wg.position.set(posArr[0], posArr[1], posArr[2]);
-      scene.add(wg);
-      worldGroups[w.id] = wg;
+      var orbitR = w.id === 'moon' ? 2.35 : 3.25;
+      var tiltX = w.id === 'moon' ? 0.24 : -0.11;
+      var tiltZ = w.id === 'moon' ? 0.12 : -0.14;
+      var startAngle = w.id === 'moon' ? 0.35 : 2.65;
+      var orbitSpeed = w.id === 'moon' ? 0.00055 : 0.00024;
+      var wr = w.r || (w.id === 'moon' ? 0.27 : 0.40);
+      worldRadii[w.id] = wr;
 
-      // Subtle orbital ring connecting world to AZ
-      var dist = wg.position.length();
-      var orbitRing = new THREE.Mesh(
-        new THREE.TorusGeometry(dist, 0.004, 6, 96),
-        new THREE.MeshBasicMaterial({ color: w.id === 'moon' ? 0x94a3b8 : 0xfb923c, transparent: true, opacity: 0.28 })
+      // Exact tilted orbital plane group: both ring and planet live inside this exact plane!
+      var orbitPlane = new THREE.Group();
+      orbitPlane.rotation.set(tiltX, 0, tiltZ);
+      scene.add(orbitPlane);
+
+      // Orbital path arc with a clean gap around the planet body so the ring NEVER cuts through the sphere!
+      var gapAngle = Math.asin(Math.min(0.4, (wr * 1.35) / orbitR));
+      var arcPts = [];
+      var segs = 120;
+      for (var k = 0; k <= segs; k++) {
+        var a = gapAngle + (k / segs) * (Math.PI * 2 - 2 * gapAngle);
+        arcPts.push(new THREE.Vector3(orbitR * Math.cos(a), 0, orbitR * Math.sin(a)));
+      }
+      var orbitRing = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(arcPts),
+        new THREE.LineBasicMaterial({ color: w.id === 'moon' ? 0x94a3b8 : 0xfb923c, transparent: true, opacity: 0.34 })
       );
-      orbitRing.rotation.x = Math.PI / 2 + (w.id === 'moon' ? 0.22 : -0.09);
-      scene.add(orbitRing);
+      orbitPlane.add(orbitRing);
+
+      // Planet container anchored at exact (orbitR, 0, 0) in rotating orbital frame
+      var planetCarrier = new THREE.Group();
+      planetCarrier.rotation.y = startAngle;
+      orbitPlane.add(planetCarrier);
+      orbitRing.rotation.y = startAngle;
+
+      var wg = new THREE.Group();
+      wg.position.set(orbitR, 0, 0);
+      planetCarrier.add(wg);
+      worldGroups[w.id] = wg;
+      worldOrbits.push({ id: w.id, carrier: planetCarrier, ring: orbitRing, speed: orbitSpeed });
 
       // Planet body
       var bodyMat = new THREE.MeshPhongMaterial({
@@ -468,11 +568,16 @@
       }
     }
 
+    function getWorldPos(id, outVec) {
+      var wg = worldGroups[id];
+      if (!wg) return outVec.set(0, 0, 0);
+      return wg.getWorldPosition(outVec);
+    }
+
     function focusWorld(worldId) {
       activeWorldId = worldId || 'earth';
-      var wg = worldGroups[activeWorldId];
-      if (!wg) return;
-      desiredCenter.copy(wg.position);
+      if (!worldGroups[activeWorldId]) return;
+      getWorldPos(activeWorldId, desiredCenter);
       if (activeWorldId === 'earth') {
         desiredDist = 3.15;
       } else if (activeWorldId === 'moon') {
@@ -533,15 +638,53 @@
       desiredDist = Math.max(minD, Math.min(maxD, desiredDist + e.deltaY * 0.0022));
     }, { passive: false });
 
+    /**
+     * Exact ray-sphere occlusion test: returns true if sphere(center, radius) blocks segment camPos -> targetPos.
+     */
+    function isOccludedBySphere(camPos, targetPos, sphereCenter, sphereRadius) {
+      var dir = targetPos.clone().sub(camPos);
+      var dist = dir.length();
+      if (dist < 1e-5) return false;
+      dir.divideScalar(dist);
+      var oc = camPos.clone().sub(sphereCenter);
+      var b = oc.dot(dir);
+      var c = oc.lengthSq() - sphereRadius * sphereRadius;
+      var disc = b * b - c;
+      if (disc < 0) return false;
+      var t = -b - Math.sqrt(disc);
+      return t > 0.01 && t < dist - 0.05;
+    }
+
     function updateWorldLabels() {
       var w = container.clientWidth || 800;
       var h = container.clientHeight || 500;
+      var earthCenter = new THREE.Vector3(0, 0, 0);
+      var tmpPos = new THREE.Vector3();
+      var otherPos = new THREE.Vector3();
+
       Object.keys(worldLabels).forEach(function(id) {
         var lbl = worldLabels[id];
-        var wg = worldGroups[id];
-        if (!lbl || !wg) return;
-        var p = wg.position.clone().project(camera);
-        if (p.z > 1) {
+        if (!lbl || !worldGroups[id]) return;
+        getWorldPos(id, tmpPos);
+
+        // Hide label if occluded behind AZ (Earth) or any other planet!
+        var occluded = isOccludedBySphere(camera.position, tmpPos, earthCenter, EARTH_R * 1.03);
+        if (!occluded) {
+          Object.keys(worldGroups).forEach(function(oid) {
+            if (oid === id || oid === 'earth' || occluded) return;
+            getWorldPos(oid, otherPos);
+            if (isOccludedBySphere(camera.position, tmpPos, otherPos, (worldRadii[oid] || 0.3) * 1.04)) {
+              occluded = true;
+            }
+          });
+        }
+        if (occluded) {
+          lbl.style.display = 'none';
+          return;
+        }
+
+        var p = tmpPos.clone().project(camera);
+        if (p.z > 1 || p.z < -1) {
           lbl.style.display = 'none';
           return;
         }
@@ -550,6 +693,8 @@
         lbl.style.display = 'flex';
         lbl.style.left = Math.round(sx) + 'px';
         lbl.style.top = Math.round(sy - 28) + 'px';
+        // Depth-aware z-index so closer planet pins stack above farther ones
+        lbl.style.zIndex = String(Math.max(300, Math.round(420 - camera.position.distanceTo(tmpPos) * 12)));
       });
     }
 
@@ -596,6 +741,18 @@
       } else {
         meteorLine.visible = false;
       }
+
+      // Slowly revolve Mah & ZB along their true orbital tracks (and follow if focused!)
+      worldOrbits.forEach(function(o) {
+        o.carrier.rotation.y += o.speed;
+        o.ring.rotation.y = o.carrier.rotation.y;
+      });
+      if (activeWorldId !== 'earth') {
+        getWorldPos(activeWorldId, desiredCenter);
+      }
+
+      // Smooth dead-reckoning aircraft motion along flight paths
+      stepFlightsDeadReckon();
 
       updateCamera();
       renderer.render(scene, camera);

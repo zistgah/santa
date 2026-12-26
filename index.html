@@ -28,7 +28,7 @@
 {
   "portal": "Zistgah Santa Tracker",
   "programme": "Praktan Express",
-  "version": "2026.12.25-v6.3",
+  "version": "2026.12.25-v7.0",
   "delivery_completed": true,
   "apparition_wave_interval_ms": 3200,
   "cycle_current": 1,
@@ -741,13 +741,39 @@ So? 100s:Billions?</pre>
   </div>
 </div>
 
-<!-- Orrery HUD (only shown in Orrery mode) -->
+<!-- Orrery HUD + Live CHAKRA 10-Calendar Observatory Strip (only shown in Orrery mode) -->
+<div id="chakraAlmanacCard" role="region" aria-label="CHAKRA 10-Calendar & Panchanga Observatory">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+    <strong style="color:#7dd3fc;font-size:12.5px;">CHAKRA Temporal Cycle Observatory</strong>
+    <a href="https://project-ilm.github.io/chakra/" target="_blank" rel="noopener noreferrer" class="eco-btn" style="text-decoration:none;">Full CHAKRA</a>
+  </div>
+  <div id="chakraAlmanacBody">Computing live calendars &amp; grahas from vendor/chakra-core.js...</div>
+  <div style="display:flex;align-items:center;gap:6px;margin-top:7px;">
+    <span style="font-size:10.5px;color:#94a3b8;">Scrub ±365d</span>
+    <input type="range" id="orreryEpochSlider" min="-365" max="365" value="0" step="1" style="flex:1;" aria-label="Scrub CHAKRA epoch days">
+    <button type="button" id="orreryTodayBtn" class="eco-btn">Today</button>
+  </div>
+</div>
+
 <div id="orreryHud" role="region" aria-label="Chakra Orrery controls">
   <span id="orreryDateReadout">2026-12-25 UTC | To-Scale AU</span>
   <button type="button" id="orreryScaleBtn" class="eco-btn">Switch to Log View</button>
   <button type="button" id="orrerySkyBtn" class="eco-btn">Sky Labels: On</button>
   <button type="button" id="orreryPlayBtn" class="eco-btn">Pause</button>
   <button type="button" id="orreryBackBtn" class="eco-cta">Back to Globe</button>
+</div>
+
+<!-- Localized Zistgah Dome Entry Modal (opens when clicking any dome on AZ -> maps to real project-ilm language sites) -->
+<div id="domeEntryModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="domeEntryTitle">
+  <div class="dome-entry-card">
+    <h3 id="domeEntryTitle">Zistgah Dome</h3>
+    <div id="domeEntryNative" class="dome-entry-native"></div>
+    <p id="domeEntrySub" style="font-size:12.5px;color:#cbd5e1;margin:0 0 8px;line-height:1.45;"></p>
+    <div id="domeEntryLinks" class="dome-lang-grid"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" id="domeEntryCloseBtn" class="btn btn-slate btn-sm">Close Dome</button>
+    </div>
+  </div>
 </div>
 
 <!-- Intention Gate Modal -->
@@ -770,8 +796,10 @@ So? 100s:Billions?</pre>
 
 <script src="vendor/chakra-core.js"></script>
 <script src="config/stops-data.js"></script>
+<script src="config/ilm-sites.js"></script>
 <script src="js/app-config.js"></script>
 <script src="js/intention-gate.js"></script>
+<script src="js/dome-portal.js"></script>
 <script src="js/share-card.js"></script>
 <script src="js/live-feeds.js"></script>
 <script src="js/globe-textures.js"></script>

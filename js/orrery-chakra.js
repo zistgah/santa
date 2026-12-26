@@ -288,6 +288,78 @@
       scene.add(sunCorona);
     }
 
+    // --- Ecliptic Zodiac Ring (12 Rashis from project-ilm/chakra) ---
+    var rashiRingR = 14.5;
+    var rashiPts = [];
+    for (var rk = 0; rk <= 96; rk++) {
+      var ra0 = (rk / 96) * Math.PI * 2;
+      rashiPts.push(new THREE.Vector3(rashiRingR * Math.cos(ra0), 0, -rashiRingR * Math.sin(ra0)));
+    }
+    scene.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(rashiPts),
+      new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.35 })
+    ));
+    var rashiList = CHAKRA.RASHI || [];
+    rashiList.forEach(function(rObj, rIdx) {
+      var ang = (rIdx * 30 + 15) * DEG;
+      var rp = new THREE.Vector3(rashiRingR * 1.04 * Math.cos(ang), 0.1, -rashiRingR * 1.04 * Math.sin(ang));
+      var rl = document.createElement('div');
+      rl.className = 'orrery-sky-label rashi';
+      rl.textContent = rObj[1] + ' ' + rObj[0];
+      container.appendChild(rl);
+      skyLabelNodes.push({ el: rl, pos: rp });
+    });
+
+    // Live CHAKRA 10-Calendar + Panchanga + Graha telemetry updater
+    var lastCalUpdateMs = 0;
+    function updateChakraReadout(simDate, dNo) {
+      var nowMs = performance.now();
+      if (nowMs - lastCalUpdateMs < 400) return;
+      lastCalUpdateMs = nowMs;
+      var panel = document.getElementById('chakraAlmanacBody');
+      if (!panel) return;
+      try {
+        var Y = simDate.getUTCFullYear();
+        var M = simDate.getUTCMonth() + 1;
+        var D = simDate.getUTCDate();
+        var jdn = CHAKRA.greg2jdn(Y, M, D);
+        var ph = CHAKRA.phaseInfo ? CHAKRA.phaseInfo(dNo) : null;
+        var sh = CHAKRA.solarHijri ? CHAKRA.solarHijri(dNo, Y) : null;
+        var hSunni = CHAKRA.hijriSunni ? CHAKRA.hijriSunni(jdn) : null;
+        var hShia = CHAKRA.hijriShia ? CHAKRA.hijriShia(jdn) : null;
+        var heb = CHAKRA.hebrew ? CHAKRA.hebrew(jdn) : null;
+        var nanak = CHAKRA.nanakshahi ? CHAKRA.nanakshahi(jdn) : null;
+        var chi = CHAKRA.chineseYear ? CHAKRA.chineseYear(Y) : '';
+        var tib = CHAKRA.tibetYear ? CHAKRA.tibetYear(Y) : '';
+        var may = CHAKRA.mayan ? CHAKRA.mayan(jdn) : null;
+        var gr = CHAKRA.grahas ? CHAKRA.grahas(dNo) : null;
+        var hm = CHAKRA.HIJRI_M || [];
+        var ay = CHAKRA.ayan ? CHAKRA.ayan(Y) : 24.2;
+        var moonSid = gr ? ((gr.Moon - ay + 360) % 360) : 0;
+        var nakName = (CHAKRA.NAK && CHAKRA.NAK[Math.floor(moonSid / (360 / 27)) % 27]) || '';
+        var rashiMoon = (CHAKRA.RASHI && CHAKRA.RASHI[Math.floor(moonSid / 30) % 12]) || ['', ''];
+
+        var lines = [];
+        if (ph) lines.push('<strong>Moon &amp; Nakṣatra:</strong> ' + ph.name + ' (' + Math.round(ph.illum * 100) + '%) · ' + nakName + ' · ' + rashiMoon[1] + ' ' + rashiMoon[0]);
+        if (sh) lines.push('<strong>Solar Hijrī:</strong> ' + sh.d + ' ' + sh.mName + ' ' + sh.y);
+        if (hSunni) lines.push('<strong>Hijrī (Sunni / Shia):</strong> ' + hSunni.d + ' ' + (hm[hSunni.m - 1] || hSunni.m) + ' ' + hSunni.y + (hShia ? (' / ' + hShia.d + ' ' + (hm[hShia.m - 1] || hShia.m) + ' ' + hShia.y) : ''));
+        if (heb) lines.push('<strong>Hebrew:</strong> ' + heb.d + ' ' + heb.month + ' ' + heb.y);
+        if (nanak) lines.push('<strong>Nanakshahi:</strong> ' + nanak.d + ' ' + nanak.month + ' ' + nanak.y);
+        if (chi) lines.push('<strong>Chinese / Tibetan:</strong> ' + chi + (tib ? (' · ' + tib) : ''));
+        if (may) lines.push('<strong>Mayan:</strong> ' + may.lc + ' (' + may.tz + ' · ' + may.haab + ')');
+        if (gr) {
+          var gStr = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map(function(n) {
+            var isR = (n !== 'Sun' && n !== 'Moon' && CHAKRA.retro && CHAKRA.retro(n, dNo)) ? '℞' : '';
+            return (CHAKRA.GRAHA_GLYPH[n] || n) + Math.round(gr[n]) + '°' + isR;
+          }).join(' ');
+          lines.push('<strong>Grahas (Tropical):</strong> ' + gStr);
+        }
+        panel.innerHTML = lines.join('<br>');
+      } catch (e) {
+        panel.textContent = 'Chakra epoch: ' + simDate.toISOString().slice(0, 10) + ' UTC';
+      }
+    }
+
     var labelEls = {};
     var planetInfo = {};
     PLANETS.forEach(function(p) {
@@ -459,6 +531,7 @@
       var simDate = new Date(Date.now() + simDaysOffset * 86400000);
       var dNo = dateToDayNo(CHAKRA, simDate);
       updatePositions(dNo);
+      updateChakraReadout(simDate, dNo);
 
       var dateEl = document.getElementById('orreryDateReadout');
       if (dateEl) dateEl.textContent = simDate.toISOString().slice(0, 10) + ' UTC | ' + (scaleMode === 'true' ? 'To-Scale AU' : 'Log View');
@@ -487,6 +560,7 @@
       isSkyLabelsVisible: function() { return showSkyLabels; },
       setPlaying: function(play) { simPlaying = Boolean(play); },
       isPlaying: function() { return simPlaying; },
+      setDaysOffset: function(days) { simDaysOffset = Number(days || 0); },
       resetEpoch: function() { simDaysOffset = 0; },
       resize: resize,
       destroy: function() {
